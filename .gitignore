@@ -1,0 +1,18 @@
+# Never commit source data or documents (TOR §11: MOPH-owned, confidential)
+*.xlsx
+*.xlsm
+*.xls
+*.pdf
+*.docx
+*.pptx
+~$*
+
+# Tooling
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+.DS_Store
