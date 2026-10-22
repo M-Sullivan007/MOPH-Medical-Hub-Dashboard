@@ -19,9 +19,9 @@ export async function fetchConfig(): Promise<DashboardConfig> {
   try {
     res = await fetch('/api/config');
   } catch {
-    throw new ApiError('Cannot reach the calculation server. Start it with: python3 backend/server.py');
+    throw new ApiError('ไม่สามารถเชื่อมต่อระบบคำนวณได้ กรุณาเปิดระบบคำนวณด้วยคำสั่ง python3 backend/server.py');
   }
-  if (!res.ok) throw new ApiError(`Calculation server error (${res.status}). Is backend/server.py running?`);
+  if (!res.ok) throw new ApiError(`ระบบคำนวณขัดข้อง (รหัส ${res.status}) กรุณาตรวจสอบว่าระบบคำนวณเปิดอยู่`);
   return res.json();
 }
 
@@ -34,9 +34,9 @@ export async function calculate(inputs: InputValues): Promise<CalculationRespons
       body: JSON.stringify({ inputs }),
     });
   } catch {
-    throw new ApiError('Cannot reach the calculation server. Is backend/server.py still running?');
+    throw new ApiError('ไม่สามารถเชื่อมต่อระบบคำนวณได้ กรุณาตรวจสอบว่าระบบคำนวณยังเปิดอยู่');
   }
   const body = await readJson(res);
-  if (!res.ok) throw new ApiError(body.error ?? `Calculation failed (${res.status}).`, body.fields ?? {});
+  if (!res.ok) throw new ApiError(body.error ?? `การคำนวณล้มเหลว (รหัส ${res.status})`, body.fields ?? {});
   return body as CalculationResponse;
 }

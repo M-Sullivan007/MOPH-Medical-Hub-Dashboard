@@ -15,7 +15,7 @@ const spec: [string, string, number, number][] = [
   ['product_health', 'C12', 38, 1_839.4],
 ];
 const fields: InputField[] = spec.map(([id, cell, sector, d]) => ({
-  id, cell, sector, default: d, group: 'g', label: id, workbookLabel: id, sheet: 'Input',
+  id, cell, sector, default: d, group: 'g', label: id, workbookLabel: id, sheet: 'Input', sectorName: '',
 }));
 const defaults = Object.fromEntries(fields.map((f) => [f.id, f.default]));
 
@@ -32,7 +32,7 @@ describe('parseAmount', () => {
     });
   it('gives a negative-specific message', () => {
     const r = parseAmount('-100', MAX);
-    expect(r.ok === false && r.error).toMatch(/negative/i);
+    expect(r.ok === false && r.error).toMatch(/ติดลบ/);
   });
   it('rejects values above the cap', () => {
     expect(parseAmount('1,000,001', MAX).ok).toBe(false);

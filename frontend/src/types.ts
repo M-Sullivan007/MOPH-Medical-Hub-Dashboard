@@ -8,6 +8,7 @@ export interface InputField {
   sheet: string;
   cell: string;
   sector: number;
+  sectorName: string;
   default: number; // million THB
 }
 
@@ -21,7 +22,7 @@ export interface OutputDefinition {
 }
 
 export interface DashboardConfig {
-  groups: { id: string; label: string }[];
+  groups: { id: string; code: string; label: string }[];
   inputs: InputField[];
   inputUnit: string;
   workbookInputUnit: string;

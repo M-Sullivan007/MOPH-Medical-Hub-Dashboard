@@ -1,0 +1,61 @@
+/* Design tokens.
+   Palette follows the Ministry of Public Health's public visual identity (deep green
+   with a gold accent). moph.go.th blocks automated access, so the values were sampled
+   from MOPH's own "Medical Investment Hub" deck in the project files (deep green
+   #3a6c54/#3b736a, mid green #4c9288, mint #73c099, gold #c1aa62), then darkened where
+   needed for text contrast. Layout tokens (radii, shadow, type) are unchanged. */
+:root {
+  --primary: #1f5c52;        /* deep MOPH green: top bar, primary buttons, headings (7.8:1 on white) */
+  --primary-deep: #174640;   /* hover / pressed */
+  --accent: #28705f;         /* mid green: labels, eyebrows, links (5.9:1 on white, 5.1:1 on accent-soft) */
+  --accent-soft: #e5f2ec;
+  --mint: #73c099;           /* decorative only */
+  --gold: #c1aa62;           /* decorative accent: dots, bars, borders */
+  --gold-text: #7a6224;      /* gold for text (5.8:1 on white, 5.2:1 on gold-soft) */
+  --gold-soft: #f7f1de;
+  --gold-border: #e2cf98;
+  --red: #b42318;
+  --red-text: #8a1c12;
+  --red-soft: #fdece9;
+  --red-border: #f3b8ae;
+  --green-soft: #e3f4e6;
+  --green-text: #22663a;
+  --info-soft: #eaf4f0;
+  --info-border: #c4dfd3;
+
+  --bg-page: #fff;
+  --bg-surface: #f4f8f6;
+  --border: #d3dfd9;
+  --border-soft: #e3ece8;
+  --text: #1a1f1d;
+  --text-muted: #5f6b66;
+  --text-ondark: #fff;
+  --muted-number: #9aaba4;
+
+  --intro-from: #fff;
+  --intro-soft: #f5faf7;
+  --intro-mid: #e8f3ee;
+  --intro-to: #d6e9e0;
+  --dot: #bfd8cc;
+  --decor-slate: #3b736a;
+  --rule: #c9dbd3;
+  --focus: #4c9288;
+
+  --hub-service: var(--primary);
+  --hub-rnd: #a38440;        /* gold, darkened to 3.5:1 so icons and borders stay visible */
+  --hub-product: #3f8a7f;    /* mid green from the deck (4.1:1) */
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --shadow-card: 0 1px 10px #1018281a, 0 1px 8px #1018280f;
+  --shadow-bar: 0 2px 16px #0000002e;
+
+  --font: "Sukhumvit Set", "IBM Plex Sans Thai", "Noto Sans Thai", "Thonburi", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --page-max: 1180px;
+  --prose-max: 960px;
+}

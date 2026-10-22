@@ -10,15 +10,15 @@ const GROUPED = /^\d{1,3}(,\d{3})+(\.\d+)?$/;
  */
 export function parseAmount(raw: string, max: number): ParseResult {
   const text = raw.trim();
-  if (text === '') return { ok: false, error: 'Enter an amount (0 or more).' };
-  if (text.startsWith('-')) return { ok: false, error: 'Amount cannot be negative.' };
+  if (text === '') return { ok: false, error: 'กรุณากรอกจำนวนเงิน (ตั้งแต่ 0 ขึ้นไป)' };
+  if (text.startsWith('-')) return { ok: false, error: 'จำนวนเงินต้องไม่ติดลบ' };
   if (!PLAIN.test(text) && !GROUPED.test(text)) {
-    return { ok: false, error: 'Use digits only, e.g. 22,500 or 1839.4.' };
+    return { ok: false, error: 'กรุณากรอกเฉพาะตัวเลข เช่น 22,500 หรือ 1839.4' };
   }
   const value = Number(text.replace(/,/g, ''));
-  if (!Number.isFinite(value)) return { ok: false, error: 'Amount is not a valid number.' };
+  if (!Number.isFinite(value)) return { ok: false, error: 'จำนวนเงินไม่ถูกต้อง' };
   if (value > max) {
-    return { ok: false, error: `Amount exceeds the maximum of ${max.toLocaleString('en-US')} million THB.` };
+    return { ok: false, error: `จำนวนเงินเกินวงเงินสูงสุด ${max.toLocaleString('en-US')} ล้านบาท` };
   }
   return { ok: true, value };
 }

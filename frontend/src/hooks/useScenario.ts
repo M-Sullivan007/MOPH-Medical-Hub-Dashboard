@@ -42,8 +42,9 @@ export function useScenario(config: DashboardConfig) {
     setResetNotice(true);
   }
 
-  async function run() {
-    if (!values || status === 'loading') return;
+  /** Runs the Excel calculation; resolves true only when new results were stored. */
+  async function run(): Promise<boolean> {
+    if (!values || status === 'loading') return false;
     const sent = { ...values };
     setStatus('loading');
     setError(null);
@@ -52,11 +53,13 @@ export function useScenario(config: DashboardConfig) {
       setLastSuccess({ inputs: sent, response });
       setStatus('success');
       setResetNotice(false);
+      return true;
     } catch (e) {
       const err = e instanceof ApiError ? e : new ApiError(String(e));
       setError(err.message);
       setServerFieldErrors(err.fields);
       setStatus('error');
+      return false;
     }
   }
 
@@ -65,3 +68,5 @@ export function useScenario(config: DashboardConfig) {
     lastSuccess, outdated, inputsAreBase, resetNotice, setText, reset, run,
   };
 }
+
+export type Scenario = ReturnType<typeof useScenario>;

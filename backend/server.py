@@ -30,9 +30,9 @@ MAX_BODY_BYTES = 10_000
 def public_config() -> dict:
     return {
         "groups": config.GROUPS,
-        "inputs": [{k: f[k] for k in ("id", "group", "label", "workbookLabel", "cell", "sector", "default")}
+        "inputs": [{k: f[k] for k in ("id", "group", "label", "workbookLabel", "cell", "sector", "sectorName", "default")}
                    | {"sheet": config.INPUT_SHEET} for f in config.INPUTS],
-        "inputUnit": "million THB",
+        "inputUnit": "ล้านบาท",
         "workbookInputUnit": "baht",
         "maxInputMillion": config.MAX_INPUT_MILLION,
         "outputs": {k: {**v, "sheet": config.OUTPUT_SHEET} for k, v in config.OUTPUTS.items()},
@@ -70,11 +70,11 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             length = 0
         if length <= 0 or length > MAX_BODY_BYTES:
-            return self._send_json(400, {"error": "Missing or oversized request body."})
+            return self._send_json(400, {"error": "ไม่มีข้อมูลคำขอ หรือข้อมูลมีขนาดใหญ่เกินไป"})
         try:
             payload = json.loads(self.rfile.read(length))
         except (json.JSONDecodeError, UnicodeDecodeError):
-            return self._send_json(400, {"error": "Request body is not valid JSON."})
+            return self._send_json(400, {"error": "ข้อมูลคำขอไม่อยู่ในรูปแบบ JSON ที่ถูกต้อง"})
         try:
             values = validate_inputs(payload)
         except ValidationError as e:
@@ -85,7 +85,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send_json(502, {"error": str(e)})
         except Exception as e:  # unexpected: report without leaking internals
             self.log_error("calculate failed: %r", e)
-            return self._send_json(500, {"error": "Unexpected server error during calculation."})
+            return self._send_json(500, {"error": "เกิดข้อผิดพลาดที่ไม่คาดคิดระหว่างการคำนวณ"})
 
     def _serve_static(self, path):
         if not os.path.isdir(DIST_DIR):

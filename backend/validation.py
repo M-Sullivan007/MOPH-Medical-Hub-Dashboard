@@ -19,34 +19,34 @@ def validate_inputs(payload) -> list:
     Values are never adjusted or rounded: invalid input is rejected, not "fixed".
     """
     if not isinstance(payload, dict) or not isinstance(payload.get("inputs"), dict):
-        raise ValidationError('Request body must be {"inputs": {...}}.')
+        raise ValidationError('รูปแบบคำขอไม่ถูกต้อง (ต้องเป็น {"inputs": {...}})')
     inputs = payload["inputs"]
 
     known = [f["id"] for f in INPUTS]
     unknown = sorted(set(inputs) - set(known))
     if unknown:
-        raise ValidationError("Unknown input id(s): " + ", ".join(unknown))
+        raise ValidationError("ไม่รู้จักรายการงบประมาณ: " + ", ".join(unknown))
 
     errors = {}
     values = []
     for field in INPUTS:
         fid = field["id"]
         if fid not in inputs:
-            errors[fid] = "Missing value."
+            errors[fid] = "ไม่มีค่างบประมาณ"
             continue
         v = inputs[fid]
         # bool is a subclass of int in Python; reject it explicitly.
         if isinstance(v, bool) or not isinstance(v, (int, float)):
-            errors[fid] = "Must be a number."
+            errors[fid] = "ต้องเป็นตัวเลข"
         elif not math.isfinite(v):
-            errors[fid] = "Must be a finite number."
+            errors[fid] = "ต้องเป็นตัวเลขที่มีค่าจำกัด"
         elif v < 0:
-            errors[fid] = "Cannot be negative."
+            errors[fid] = "ต้องไม่ติดลบ"
         elif v > MAX_INPUT_MILLION:
-            errors[fid] = f"Exceeds the maximum of {MAX_INPUT_MILLION:,} million THB."
+            errors[fid] = f"เกินวงเงินสูงสุด {MAX_INPUT_MILLION:,} ล้านบาท"
         else:
             values.append(float(v))
 
     if errors:
-        raise ValidationError("Some inputs are invalid.", errors)
+        raise ValidationError("มีค่างบประมาณบางรายการไม่ถูกต้อง", errors)
     return values

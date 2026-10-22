@@ -58,9 +58,9 @@ def health() -> dict:
 def calculate(values_million: list) -> dict:
     """values_million: 7 validated floats in workbook order (Input!C6..C12)."""
     if len(values_million) != len(config.INPUTS):
-        raise EngineError("Internal error: expected 7 input values.")
+        raise EngineError("ข้อผิดพลาดภายใน: ต้องมีค่างบประมาณ 7 รายการ")
     if not os.path.isfile(config.WORKBOOK_PATH):
-        raise EngineError("Workbook not found: " + os.path.basename(config.WORKBOOK_PATH))
+        raise EngineError("ไม่พบไฟล์แบบจำลอง SAM: " + os.path.basename(config.WORKBOOK_PATH))
 
     values_baht = [v * config.BAHT_PER_MILLION for v in values_million]
     input_cells = [f["cell"] for f in config.INPUTS]
@@ -78,13 +78,13 @@ def calculate(values_million: list) -> dict:
             try:
                 p = subprocess.run(args, capture_output=True, text=True, timeout=config.EXCEL_TIMEOUT_SECONDS)
             except subprocess.TimeoutExpired:
-                raise EngineError(f"Excel did not finish within {config.EXCEL_TIMEOUT_SECONDS} s.")
+                raise EngineError(f"Microsoft Excel คำนวณไม่เสร็จภายใน {config.EXCEL_TIMEOUT_SECONDS} วินาที")
             if p.returncode != 0:
-                detail = p.stderr.strip() or "unknown error"
+                detail = p.stderr.strip() or "ไม่ทราบสาเหตุ"
                 if "-1743" in detail:
-                    detail = ("macOS has not allowed this app to control Microsoft Excel. "
-                              "Enable it in System Settings → Privacy & Security → Automation.")
-                raise EngineError("Excel calculation failed: " + detail)
+                    detail = ("macOS ยังไม่อนุญาตให้โปรแกรมนี้ควบคุม Microsoft Excel "
+                              "กรุณาเปิดสิทธิ์ที่ System Settings → Privacy & Security → Automation")
+                raise EngineError("การคำนวณใน Microsoft Excel ล้มเหลว: " + detail)
 
             cells = read_cells(copy, {
                 config.INPUT_SHEET: input_cells,
@@ -95,16 +95,16 @@ def calculate(values_million: list) -> dict:
                 os.remove(copy)
 
     # Confirm Excel really received the values we sent (guards the cell mapping).
-    for cell, sent in zip(input_cells, values_baht):
+    for field, cell, sent in zip(config.INPUTS, input_cells, values_baht):
         got = cells[(config.INPUT_SHEET, cell)]
         if not isinstance(got, float) or abs(got - sent) > 1e-12 * max(1.0, abs(sent)):
-            raise EngineError(f"Input!{cell} read back as {got!r}, expected {sent!r}.")
+            raise EngineError(f"ค่าที่บันทึกในแบบจำลองไม่ตรงกับค่าที่ส่งไป ({field['label']}) จึงไม่แสดงผลลัพธ์")
 
     results = {}
     for key, cell in output_cells.items():
         v = cells[(config.OUTPUT_SHEET, cell)]
         if not isinstance(v, float):
-            raise EngineError(f"{config.OUTPUT_SHEET}!{cell} returned {v!r} instead of a number.")
+            raise EngineError(f"แบบจำลองไม่ได้ส่งผลลัพธ์ที่เป็นตัวเลขกลับมา ({config.OUTPUTS[key]['label']})")
         results[key] = v
 
     return {

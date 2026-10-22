@@ -25,14 +25,27 @@ export function NumberField({ field, text, parsed, serverError, disabled, onChan
     }
   }
 
+  // Budgets are checked per hub (on the impact page), not per field, so a changed
+  // field only shows its default for reference: no excess amount, no warning colour.
+  let hint: string;
+  let hintClass = 'field__hint';
+  if (error) {
+    hint = error;
+    hintClass = 'field__error';
+  } else if (modified) {
+    hint = `ค่าเริ่มต้น (กรณีฐาน) ${formatAmount(field.default)}`;
+  } else {
+    hint = 'ค่าเริ่มต้น (กรณีฐาน)';
+  }
+
   return (
-    <div className={`field${modified ? ' field--modified' : ''}${error ? ' field--error' : ''}`}>
+    <div className={`field${modified && !error ? ' field--modified' : ''}${error ? ' field--error' : ''}`}>
       <div className="field__head">
         <label htmlFor={inputId} className="field__label">{field.label}</label>
-        {modified && <span className="tag tag--modified">Modified</span>}
+        {modified && !error && <span className="tag tag--plain">ปรับแล้ว</span>}
       </div>
       <div className="field__meta">
-        SAM sector {field.sector} · {field.sheet}!{field.cell}
+        สาขาการผลิตที่ {field.sector} · {field.sectorName}
       </div>
       <div className="field__control">
         <input
@@ -47,11 +60,9 @@ export function NumberField({ field, text, parsed, serverError, disabled, onChan
           onChange={(e) => onChange(e.target.value)}
           onBlur={handleBlur}
         />
-        <span className="field__unit">million THB</span>
+        <span className="field__unit">ล้านบาท</span>
       </div>
-      <div id={`${inputId}-hint`} className={error ? 'field__error' : 'field__base'}>
-        {error ?? (modified ? `Base case: ${formatAmount(field.default)}` : 'Base case value')}
-      </div>
+      <div id={`${inputId}-hint`} className={hintClass} role={error ? 'alert' : undefined}>{hint}</div>
     </div>
   );
 }

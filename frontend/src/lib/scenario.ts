@@ -55,3 +55,26 @@ export function totalOf(fields: InputField[], parsed: Record<string, ParseResult
   // Remove binary floating-point noise (e.g. 55110.399999999994) for display only.
   return { total: Math.round(total * 1e8) / 1e8, complete };
 }
+
+/**
+ * A hub's total against its budget (both million THB). `amount` is the excess when
+ * over budget, otherwise what remains; a total equal to the budget is within it.
+ * A UI check only: it never changes or limits what is sent to the model.
+ */
+export function hubBudgetStatus(total: number, budget: number): { over: boolean; amount: number } {
+  const diff = Math.round((total - budget) * 1e8) / 1e8;
+  return { over: diff > 0, amount: Math.abs(diff) };
+}
+
+/** Per-hub totals of the valid fields, plus each hub's base-case total. Display only. */
+export function hubSubtotals(
+  fields: InputField[],
+  groups: { id: string }[],
+  parsed: Record<string, ParseResult>,
+): Record<string, { total: number; base: number; complete: boolean }> {
+  return Object.fromEntries(groups.map((g) => {
+    const inGroup = fields.filter((f) => f.group === g.id);
+    const base = inGroup.reduce((s, f) => s + f.default, 0);
+    return [g.id, { ...totalOf(inGroup, parsed), base: Math.round(base * 1e8) / 1e8 }];
+  }));
+}
