@@ -1,0 +1,35 @@
+# Netlify build for the MOPH Medical Hub dashboard (static site, no server).
+#
+# The React app lives in frontend/ and reads ../model (mapping + generated
+# coefficients), so Netlify builds from frontend/ with the whole repo checked out.
+# The tests run first: they replay every Excel comparison scenario through the
+# browser engine, so a stale or wrong model fails the deploy.
+#
+# NOT CONNECTED YET. Connect only after project-lead/MOPH approval (README, "Deploying").
+
+[build]
+  base = "frontend"
+  command = "npm test && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Hash routing (#/introduction, #/dashboard): every visit loads index.html,
+# so no SPA redirect rule is needed.
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Keep the site out of search engines until it is approved for publication.
+    X-Robots-Tag = "noindex, nofollow"
+    Content-Security-Policy = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    # Vite fingerprints these file names, so they can be cached forever.
+    Cache-Control = "public, max-age=31536000, immutable"
