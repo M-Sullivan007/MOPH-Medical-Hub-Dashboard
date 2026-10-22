@@ -1,4 +1,14 @@
+import { calculateWithModel, ModelInputError } from '../model/engine';
+import { MODEL_COEFFICIENTS, MODEL_CONFIG } from '../model/config';
 import type { CalculationResponse, DashboardConfig, InputValues } from '../types';
+
+/**
+ * Which calculation engine this build uses (fixed at build time):
+ * - 'model' (default): the generated SAM coefficients, computed in the browser. No server needed.
+ * - 'excel': the local Python server, which recalculates the real workbook in Excel for Mac
+ *   (the reference engine). Build with VITE_ENGINE=excel (npm run dev:excel / build:excel).
+ */
+export const ENGINE: 'model' | 'excel' = import.meta.env.VITE_ENGINE === 'excel' ? 'excel' : 'model';
 
 export class ApiError extends Error {
   constructor(message: string, public fields: Record<string, string> = {}) {
@@ -14,7 +24,7 @@ async function readJson(res: Response): Promise<any> {
   }
 }
 
-export async function fetchConfig(): Promise<DashboardConfig> {
+async function fetchServerConfig(): Promise<DashboardConfig> {
   let res: Response;
   try {
     res = await fetch('/api/config');
@@ -25,7 +35,7 @@ export async function fetchConfig(): Promise<DashboardConfig> {
   return res.json();
 }
 
-export async function calculate(inputs: InputValues): Promise<CalculationResponse> {
+async function calculateOnServer(inputs: InputValues): Promise<CalculationResponse> {
   let res: Response;
   try {
     res = await fetch('/api/calculate', {
@@ -40,3 +50,18 @@ export async function calculate(inputs: InputValues): Promise<CalculationRespons
   if (!res.ok) throw new ApiError(body.error ?? `การคำนวณล้มเหลว (รหัส ${res.status})`, body.fields ?? {});
   return body as CalculationResponse;
 }
+
+async function calculateInBrowser(inputs: InputValues): Promise<CalculationResponse> {
+  try {
+    return calculateWithModel(MODEL_CONFIG, MODEL_COEFFICIENTS, inputs);
+  } catch (e) {
+    if (e instanceof ModelInputError) throw new ApiError(e.message, e.fields);
+    throw e;
+  }
+}
+
+export const fetchConfig: () => Promise<DashboardConfig> =
+  ENGINE === 'model' ? async () => MODEL_CONFIG : fetchServerConfig;
+
+export const calculate: (inputs: InputValues) => Promise<CalculationResponse> =
+  ENGINE === 'model' ? calculateInBrowser : calculateOnServer;

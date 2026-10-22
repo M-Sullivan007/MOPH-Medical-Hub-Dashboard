@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { ENGINE } from '../api/client';
 import { HUBS } from '../content/introduction';
 import { HUB_ICONS } from '../components/icons';
 import { KpiCard } from '../components/KpiCard';
@@ -50,7 +51,7 @@ export function DashboardPage({ config, s, onCalculate, onNavigate }: Props) {
         </div>
         <p className="card__lead">
           กรอกงบประมาณการลงทุนของแต่ละรายการภายใต้ Medical Investment Hub ทั้ง 7 รายการ หน่วยเป็นล้านบาท
-          แล้วกด “คำนวณผลกระทบ” ระบบจะคำนวณในสำเนาชั่วคราวของแบบจำลอง SAM โดยไม่แก้ไขแบบจำลองต้นฉบับ
+          แล้วกด “คำนวณผลกระทบ” ระบบจะคำนวณตามสูตรของแบบจำลอง SAM โดยไม่แก้ไขแบบจำลองต้นฉบับ
           ตัวชี้วัดทั้ง 2 รายการแสดงผลกระทบต่อระบบเศรษฐกิจโดยรวมในรูปผลของตัวทวีคูณ ณ ปีฐาน
           ไม่ใช่การพยากรณ์ และไม่มีมิติด้านเวลา
         </p>
@@ -182,7 +183,7 @@ export function DashboardPage({ config, s, onCalculate, onNavigate }: Props) {
             </div>
 
             <div role="status" aria-live="polite" className="stack" style={{ gap: 8 }}>
-              {loading && (
+              {loading && ENGINE === 'excel' && (
                 <p className="status-msg status-msg--info">
                   กำลังคำนวณด้วยแบบจำลอง SAM โดยปกติใช้เวลาประมาณ 5–10 วินาที
                 </p>

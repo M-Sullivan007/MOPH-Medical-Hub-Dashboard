@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:excel": "VITE_ENGINE=excel vite",
     "build": "tsc --noEmit && vite build",
+    "build:excel": "VITE_ENGINE=excel npm run build",
+    "generate": "python3 ../model/generator/build.py",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "preview": "vite preview"

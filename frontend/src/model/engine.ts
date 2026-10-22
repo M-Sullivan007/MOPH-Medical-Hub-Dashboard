@@ -1,0 +1,66 @@
+// The generated SAM engine: the 7 inputs times per-sector coefficients that
+// model/generator/build.py derives from the workbook (validated against Excel by
+// model/validation/compare_excel.py). Never edit the coefficients by hand.
+import type { CalculationResponse, DashboardConfig, InputValues } from '../types';
+
+export interface SamCoefficients {
+  source: { workbookFile: string; workbookSha256: string };
+  sectors: Record<string, { totalImpactPerBaht: number; gdpChangePerBaht: number }>;
+}
+
+export const ENGINE_NAME = 'sam-coefficients';
+
+export class ModelInputError extends Error {
+  constructor(message: string, public fields: Record<string, string> = {}) {
+    super(message);
+  }
+}
+
+/** Same rules and Thai messages as backend/validation.py. */
+function validate(config: DashboardConfig, inputs: InputValues): void {
+  const known = new Set(config.inputs.map((f) => f.id));
+  const unknown = Object.keys(inputs).filter((k) => !known.has(k)).sort();
+  if (unknown.length) throw new ModelInputError('ไม่รู้จักรายการงบประมาณ: ' + unknown.join(', '));
+  const errors: Record<string, string> = {};
+  for (const f of config.inputs) {
+    const v: unknown = inputs[f.id];
+    if (!(f.id in inputs)) errors[f.id] = 'ไม่มีค่างบประมาณ';
+    else if (typeof v !== 'number') errors[f.id] = 'ต้องเป็นตัวเลข';
+    else if (!Number.isFinite(v)) errors[f.id] = 'ต้องเป็นตัวเลขที่มีค่าจำกัด';
+    else if (v < 0) errors[f.id] = 'ต้องไม่ติดลบ';
+    else if (v > config.maxInputMillion) {
+      errors[f.id] = `เกินวงเงินสูงสุด ${config.maxInputMillion.toLocaleString('en-US')} ล้านบาท`;
+    }
+  }
+  if (Object.keys(errors).length) throw new ModelInputError('มีค่างบประมาณบางรายการไม่ถูกต้อง', errors);
+}
+
+/** Output!C62 and Output!G62 for the given inputs (million THB). */
+export function calculateWithModel(
+  config: DashboardConfig,
+  coefficients: SamCoefficients,
+  inputs: InputValues,
+  now: Date = new Date(),
+): CalculationResponse {
+  validate(config, inputs);
+  let total = 0;
+  let gdp = 0;
+  for (const f of config.inputs) {
+    const c = coefficients.sectors[String(f.sector)];
+    if (!c) throw new ModelInputError(`ไม่มีค่าสัมประสิทธิ์ของสาขา ${f.sector} กรุณาสร้างแบบจำลองใหม่`);
+    const baht = inputs[f.id] * 1_000_000;
+    total += baht * c.totalImpactPerBaht;
+    gdp += baht * c.gdpChangePerBaht;
+  }
+  return {
+    results: {
+      gdpChange: { cell: `${config.outputs.gdpChange.sheet}!${config.outputs.gdpChange.cell}`, value: gdp, unit: 'fraction' },
+      totalImpact: { cell: `${config.outputs.totalImpact.sheet}!${config.outputs.totalImpact.cell}`, value: total, unit: 'baht' },
+    },
+    inputsMillion: Object.fromEntries(config.inputs.map((f) => [f.id, inputs[f.id]])),
+    calculatedAt: now.toISOString(),
+    engine: ENGINE_NAME,
+    workbook: coefficients.source.workbookFile,
+    workbookSha256: coefficients.source.workbookSha256,
+  };
+}

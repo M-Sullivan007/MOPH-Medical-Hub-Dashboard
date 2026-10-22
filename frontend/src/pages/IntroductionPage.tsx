@@ -106,7 +106,7 @@ export function IntroductionPage({ onNavigate }: { onNavigate: (id: PageId) => v
         <div className="flow" aria-label="ขั้นตอนการคำนวณ">
           <div className="flow__node"><b>งบประมาณ 7 รายการ</b>ล้านบาท จำแนกตามศูนย์กลาง</div>
           <div className="flow__arrow" aria-hidden="true">→</div>
-          <div className="flow__node"><b>สำเนาแบบจำลอง</b>แยกเป็นแรงกระตุ้นรายสาขา</div>
+          <div className="flow__node"><b>จัดเข้าสาขาการผลิต</b>แยกเป็นแรงกระตุ้นรายสาขา</div>
           <div className="flow__arrow" aria-hidden="true">→</div>
           <div className="flow__node"><b>คำนวณผลตัวทวีคูณ</b>(I − A)⁻¹ × แรงกระตุ้น</div>
           <div className="flow__arrow" aria-hidden="true">→</div>

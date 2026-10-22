@@ -6,7 +6,7 @@ import type { CalculationResponse, DashboardConfig, InputValues } from '../types
 export type Status = 'idle' | 'loading' | 'success' | 'error';
 
 export interface LastSuccess {
-  inputs: InputValues; // exactly the values sent to Excel
+  inputs: InputValues; // exactly the values that were calculated
   response: CalculationResponse;
 }
 
@@ -42,7 +42,7 @@ export function useScenario(config: DashboardConfig) {
     setResetNotice(true);
   }
 
-  /** Runs the Excel calculation; resolves true only when new results were stored. */
+  /** Runs the calculation (generated model or Excel); resolves true only when new results were stored. */
   async function run(): Promise<boolean> {
     if (!values || status === 'loading') return false;
     const sent = { ...values };
