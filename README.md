@@ -8,6 +8,31 @@ re-implemented in Python or JavaScript.
 > Scope: scenario inputs → SAM multiplier results. No GDP forecasting and no
 > annual or future-year effects.
 
+**Status: working prototype.** It was built for the MOPH Medical Investment Hub study, and the UI is still being revised
+with the project lead. The SAM workbook and the project documents are **not** in this repository (see
+[Local configuration](#local-configuration)). Working notes for Claude Code are in `CLAUDE.md`.
+
+Repository layout:
+```
+backend/    Python 3 stdlib server, input validation, Excel-for-Mac driver (AppleScript), xlsx reader, tests
+frontend/   React 18 + TypeScript + Vite UI (Thai), Vitest unit tests
+CLAUDE.md   working guide: where to change what, invariants, requirement status
+```
+
+## Pages
+The app has three pages, with hash routes so the browser's back button works. The UI is in Thai.
+
+| Page | Route | What it shows |
+|---|---|---|
+| Cover | `#/` | Project title, short introduction, one button "เริ่มต้นใช้งาน" that opens Project Information |
+| Project Information | `#/introduction` | Background, objectives, the three hubs with their budgets, SAM method, limitations, sources (copy and hub budgets in `frontend/src/content/introduction.ts`); its Next button opens วิเคราะห์ผลกระทบ |
+| วิเคราะห์ผลกระทบ (Impact Analysis) | `#/dashboard` | GDP Change (G62) and Total Impact (C62) on top with result status (base/modified, up to date/outdated); below them the 7 inputs grouped by hub, subtotals, total, Reset and Calculate Impact |
+
+The old routes `#/input` and `#/output` open the dashboard. The top bar shows the official MOPH seal
+(`frontend/src/assets/moph-seal.png`, copied unaltered from the project's Inception report).
+Inputs and results live in one state above the pages, so moving between pages never resets them.
+The visual design follows the OSMEP Market Precision dashboard (tokens in `frontend/src/styles/tokens.css`).
+
 ## How a calculation works
 1. The browser sends the 7 values (million THB) to the local Python server.
 2. The server validates them: exactly 7 known fields, numbers, ≥ 0, ≤ 1,000,000 m.
@@ -53,6 +78,14 @@ All mappings live in one file: `backend/config.py`.
 - On the first calculation, macOS asks whether Terminal may **control Microsoft Excel**. Click OK.
   If you clicked "Don't Allow", go to System Settings → Privacy & Security → Automation.
 
+## Local configuration
+- **Workbook.** `WORKBOOK_PATH` in `backend/config.py` points to `SAM ใหม่ใกล้ฉัน.xlsx`, three folders up
+  from `backend/` (the folder that contains this repo's parent). Get the file from the project team through an approved
+  channel and put it there, or change that one line locally. Never commit the workbook: `.gitignore` excludes all
+  spreadsheet and document formats.
+- There are no API keys or `.env` files. The server binds to 127.0.0.1:8765 only.
+- `/api/health` reports whether the workbook was found.
+
 ## Run (development)
 Open two terminal tabs in the `03_Dashboard` folder:
 
@@ -80,12 +113,19 @@ cd frontend && npm test && npm run build           # logic tests + type-check + 
 ```
 
 Manual click-through checklist:
-1. Open the page. All 7 fields show the base case and the total is 55,110.4. The header says "Base Case".
-2. Click **Calculate Impact**. A spinner shows; after about 8 s you get GDP Change **0.3815%** and Total Impact **161,424.28 million THB**, with the badge "Results: Base case".
-3. Change one field. It turns teal ("Modified", with the base value shown), the header says "Scenario Analysis", and both KPIs are struck through as **Outdated**.
-4. Recalculate. The badge shows "Modified scenario" and the time updates.
+1. The cover opens with one button, **เริ่มต้นใช้งาน**, which goes to Project Information (hub budgets 25,000 / 5,000 / 37,000,
+   no per-branch budget list). Its **วิเคราะห์ผลกระทบ →** button opens the impact page. The MOPH seal is at the top left.
+2. The dashboard shows the two result cards ("ยังไม่ได้คำนวณ") and exactly 7 fields with the base case; the total is
+   55,110.4 and the hub subtotals are 25,000 / 5,000 / 25,110.4.
+3. Click **คำนวณผลกระทบ**. The button shows "กำลังคำนวณ…"; after about 5–9 s the cards on the same page show
+   GDP Change **0.3815%** and Total Impact **161,424.28 ล้านบาท**, tagged "ผลลัพธ์: กรณีฐาน" and "เป็นปัจจุบัน".
+4. Change one field. It gets a "ปรับแล้ว" tag; the header says "ฉากทัศน์ที่ปรับแล้ว"; both cards are struck through as
+   "ไม่เป็นปัจจุบัน", and a gold dot appears on the "วิเคราะห์ผลกระทบ" tab. The field shows only its default for reference (no +/− amount).
+   Budgets are checked per hub: e.g. Clinical Trial 6,000 puts R&D at 6,750 → "เกินงบประมาณศูนย์กลาง 1,750 ล้านบาท"
+   (warning only; Calculate stays enabled). The base case shows คงเหลือ 0 / 0 / 11,889.6.
 5. Type `-5` or `abc`. You get an inline error, the total shows "—", and Calculate is disabled.
-6. Click **Reset to Base Case**. All 7 defaults return, and the message tells you whether you need to recalculate.
+6. Go to the introduction and back. Inputs and results are kept.
+7. Click **คืนค่าเริ่มต้น**. All 7 defaults return, and the message says whether you need to recalculate.
 
 Golden tests use Excel's own cached results:
 - **A.** The base-case inputs give C62 = 161,424,279,558.78577 baht and G62 = 0.0038153380703427582.
@@ -102,3 +142,17 @@ Golden tests use Excel's own cached results:
 - The workbook labels the Output row 55–62 table "หน่วย: ล้านบาท", but its values are in baht.
   The dashboard follows the values.
 - The server listens on 127.0.0.1 only. Don't deploy or push data without approval (TOR §11).
+
+## Source control and hosting
+| Piece | Role | Status |
+|---|---|---|
+| **GitHub** (private repo) | Source code and history only. No workbook, data or documents. | Main branch is `main`. |
+| **Netlify** (possible later) | Could host the built frontend (`frontend/`: build `npm run build`, publish `frontend/dist`). | Not configured. Needs project-lead/MOPH approval. |
+| **Python backend** | Runs the calculation by driving desktop Excel for Mac. | **Cannot run on Netlify.** It needs a Mac with Excel and the workbook. |
+
+A Netlify-hosted frontend on its own can't calculate anything. The UI calls `/api/calculate` on the same origin, and a
+hosted page would have no backend behind it. Hosting the full app needs one of these:
+- a validated hosting strategy for the Excel backend; or
+- a separately validated engine that matches the Excel golden tests above.
+
+Either way, it needs approval first. Until then the app runs locally only.

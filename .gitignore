@@ -1,7 +1,11 @@
 # Never commit source data or documents (TOR §11: MOPH-owned, confidential)
 *.xlsx
 *.xlsm
+*.xlsb
 *.xls
+*.ods
+*.numbers
+*.csv
 *.pdf
 *.docx
 *.pptx
@@ -10,9 +14,23 @@
 # Tooling
 node_modules/
 dist/
+coverage/
+.vite/
+*.tsbuildinfo
 .venv/
+venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+*.log
+.netlify/
+
+# Secrets and machine-specific settings
 .env
 .env.*
+*.pem
+*.key
+.claude/settings.local.json
+.idea/
+.vscode/
 .DS_Store
