@@ -1,0 +1,112 @@
+{
+  "_about": "Single source of truth for the dashboard's 7 inputs, 3 hubs and 2 outputs. Read by backend/config.py, the frontend and model/generator. Hand-edited; never generated.",
+  "bahtPerMillion": 1000000,
+  "maxInputMillion": 1000000,
+  "inputSheet": "Input",
+  "outputSheet": "Output",
+  "groups": [
+    {
+      "id": "service",
+      "code": "Service Hub",
+      "label": "ศูนย์กลางบริการสุขภาพนานาชาติ"
+    },
+    {
+      "id": "rnd",
+      "code": "R&D Hub",
+      "label": "ศูนย์กลางวิจัยและพัฒนานวัตกรรมทางการแพทย์"
+    },
+    {
+      "id": "product",
+      "code": "Product Hub",
+      "label": "ศูนย์กลางการผลิตผลิตภัณฑ์และนวัตกรรมสุขภาพ"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "service_flagship",
+      "group": "service",
+      "label": "โรงพยาบาลเรือธง (Flagship Hospital)",
+      "workbookLabel": "Service (Flagship Hospital)",
+      "cell": "C6",
+      "sectorName": "โรงพยาบาล",
+      "sector": 26,
+      "default": 22500
+    },
+    {
+      "id": "service_marketplace",
+      "group": "service",
+      "label": "ตลาดกลางและข้อมูลบริการสุขภาพ (Health Marketplace / Data)",
+      "workbookLabel": "Service (Health Marketplace/Data)",
+      "cell": "C7",
+      "sectorName": "การบริการอื่น ๆ",
+      "sector": 25,
+      "default": 2500
+    },
+    {
+      "id": "rnd_clinical_trial",
+      "group": "rnd",
+      "label": "การวิจัยทางคลินิก (Clinical Trial)",
+      "workbookLabel": "R&D (Clinical Trial)",
+      "cell": "C8",
+      "sectorName": "การวิจัยและพัฒนาด้านสุขภาพ",
+      "sector": 40,
+      "default": 4250
+    },
+    {
+      "id": "rnd_data_platform",
+      "group": "rnd",
+      "label": "แพลตฟอร์มข้อมูลและการวิจัย (Data & Research Platform)",
+      "workbookLabel": "R&D (Data&Research Platform)",
+      "cell": "C9",
+      "sectorName": "การบริการอื่น ๆ",
+      "sector": 25,
+      "default": 750
+    },
+    {
+      "id": "product_pharma",
+      "group": "product",
+      "label": "ยาที่ผลิตในประเทศ",
+      "workbookLabel": "Product (ยาที่ผลิตในประเทศ)",
+      "cell": "C10",
+      "sectorName": "การผลิตผลิตภัณฑ์ที่ใช้รักษาโรค",
+      "sector": 34,
+      "default": 16548
+    },
+    {
+      "id": "product_devices",
+      "group": "product",
+      "label": "เครื่องมือแพทย์ที่ผลิตในประเทศ",
+      "workbookLabel": "Product (เครื่องมือแพทย์ที่ผลิตในประเทศ)",
+      "cell": "C11",
+      "sectorName": "การผลิตผลิตภัณฑ์อื่น ๆ ที่เกี่ยวข้องกับการแพทย์",
+      "sector": 35,
+      "default": 6723
+    },
+    {
+      "id": "product_health",
+      "group": "product",
+      "label": "ผลิตภัณฑ์สุขภาพ",
+      "workbookLabel": "Product (ผลิตภัณฑ์สุขภาพ)",
+      "cell": "C12",
+      "sectorName": "การผลิตผลิตภัณฑ์อื่น ๆ ที่เกี่ยวข้องกับสุขภาพ",
+      "sector": 38,
+      "default": 1839.4
+    }
+  ],
+  "outputs": {
+    "gdpChange": {
+      "cell": "G62",
+      "label": "การเปลี่ยนแปลงของ GDP",
+      "workbookHeader": "%GDP",
+      "workbookUnit": "fraction (0.0038 = 0.38%)",
+      "definition": "ผลกระทบต่อมูลค่าเพิ่มรวม คิดเป็นสัดส่วนของมูลค่าเพิ่มในปีฐานของแบบจำลอง SAM (มูลค่าเพิ่มเป็นตัวแทนของ GDP ในแบบจำลอง) ไม่ใช่การพยากรณ์ GDP"
+    },
+    "totalImpact": {
+      "cell": "C62",
+      "label": "ผลกระทบทางเศรษฐกิจรวม",
+      "workbookHeader": "ผลกระทบรวม — รวม (สาขาที่ 1-42)",
+      "workbookUnit": "baht",
+      "definition": "ผลกระทบต่อมูลค่าผลผลิตรวม ทั้งทางตรงและทางอ้อม ของสาขาการผลิตทั้ง 42 สาขา (มูลค่าผลผลิตรวมไม่ใช่ GDP)"
+    }
+  }
+}

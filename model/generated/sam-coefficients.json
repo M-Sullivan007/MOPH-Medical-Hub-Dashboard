@@ -1,0 +1,67 @@
+{
+  "checks": {
+    "maxRelativeDifferenceVsExcel": {
+      "Base-year VA (Output!K47)": 0.0,
+      "Coefficients vs Output!C62 (stored scenario)": 2.876226680540622e-16,
+      "Coefficients vs Output!G62 (stored scenario)": 0.0,
+      "Input!J sector shocks": 0.0,
+      "Matrix (I-A)": 0.0,
+      "Matrix (I-A) inv (MINVERSE)": 1.2038256156416664e-15,
+      "Matrix-A": 0.0,
+      "Output!C62 (stored scenario)": 0.0,
+      "Output!F5:F46 gross output impact by sector": 4.924912863661742e-16,
+      "Output!G62 (stored scenario)": 1.7359805131276272e-16,
+      "Output!N5:N46 VA impact by sector": 5.655870437855631e-16,
+      "SAM column totals (row 135)": 0.0,
+      "VA ratios (SAM_Health row 146)": 0.0
+    }
+  },
+  "generator": {
+    "name": "model/generator",
+    "version": "1.0.0"
+  },
+  "outputs": {
+    "gdpChange": "Output!G62",
+    "totalImpact": "Output!C62"
+  },
+  "schemaVersion": 1,
+  "sectors": {
+    "25": {
+      "gdpChangePerBaht": 8.796831370903627e-14,
+      "totalImpactPerBaht": 3.237458701034635
+    },
+    "26": {
+      "gdpChangePerBaht": 7.197218494760937e-14,
+      "totalImpactPerBaht": 2.9092928689641395
+    },
+    "34": {
+      "gdpChangePerBaht": 6.628425891365171e-14,
+      "totalImpactPerBaht": 2.9559188787020076
+    },
+    "35": {
+      "gdpChangePerBaht": 4.9193803711962675e-14,
+      "totalImpactPerBaht": 2.518260731162068
+    },
+    "38": {
+      "gdpChangePerBaht": 5.956270168114093e-14,
+      "totalImpactPerBaht": 2.905435757101972
+    },
+    "40": {
+      "gdpChangePerBaht": 8.774244638500109e-14,
+      "totalImpactPerBaht": 3.3539713404125218
+    }
+  },
+  "source": {
+    "modelMappingSha256": "466513304e517d92e224e4f25cb2e6de0336cb1e09246afd2ee34cdb82e830ad",
+    "workbookFile": "SAM ใหม่ใกล้ฉัน.xlsx",
+    "workbookSha256": "83a3a19ff0fa02ea611eb6ed7187e0c708b100a9da1efbcf487f68c6fa2196bf"
+  },
+  "units": {
+    "gdpChange": "fraction",
+    "input": "baht",
+    "totalImpact": "baht"
+  },
+  "warnings": [
+    "Exogenous demand shock vector!AE79 = Input!J36: sector 31's shock is also placed in column COM_D_SEC30 on row COM_D_SEC31; Excel counts it there too"
+  ]
+}
