@@ -5,18 +5,8 @@ import { parseAmount } from './parse';
 import { defaultTexts, isBaseCase, isOutdated, parseAll, totalOf, validValues } from './scenario';
 
 const MAX = 1_000_000;
-const spec: [string, string, number, number][] = [
-  ['service_flagship', 'C6', 26, 22_500],
-  ['service_marketplace', 'C7', 25, 2_500],
-  ['rnd_clinical_trial', 'C8', 40, 4_250],
-  ['rnd_data_platform', 'C9', 25, 750],
-  ['product_pharma', 'C10', 34, 16_548],
-  ['product_devices', 'C11', 35, 6_723],
-  ['product_health', 'C12', 38, 1_839.4],
-];
-const fields: InputField[] = spec.map(([id, cell, sector, d]) => ({
-  id, cell, sector, default: d, group: 'g', label: id, workbookLabel: id, sheet: 'Input', sectorName: '',
-}));
+const spec: [string, number][] = [['service', 25_000], ['rnd', 5_000], ['product', 37_000]];
+const fields: InputField[] = spec.map(([id, d]) => ({ id, group: id, label: id, default: d }));
 const defaults = Object.fromEntries(fields.map((f) => [f.id, f.default]));
 
 describe('parseAmount', () => {
@@ -55,23 +45,23 @@ describe('formatting', () => {
 });
 
 describe('scenario state', () => {
-  it('default texts parse back to exactly the base case, total 55,110.4', () => {
+  it('default texts parse back to exactly the base case, total 67,000', () => {
     const parsed = parseAll(fields, defaultTexts(fields), MAX);
     const values = validValues(fields, parsed);
     expect(values).toEqual(defaults);
     expect(isBaseCase(fields, values!)).toBe(true);
-    expect(totalOf(fields, parsed)).toEqual({ total: 55_110.4, complete: true });
+    expect(totalOf(fields, parsed)).toEqual({ total: 67_000, complete: true });
   });
   it('one invalid field blocks calculation and marks the total incomplete', () => {
-    const parsed = parseAll(fields, { ...defaultTexts(fields), rnd_data_platform: '-1' }, MAX);
+    const parsed = parseAll(fields, { ...defaultTexts(fields), rnd: '-1' }, MAX);
     expect(validValues(fields, parsed)).toBeNull();
     expect(totalOf(fields, parsed).complete).toBe(false);
   });
   it('detects a modified scenario', () => {
-    expect(isBaseCase(fields, { ...defaults, product_health: 1839.41 })).toBe(false);
+    expect(isBaseCase(fields, { ...defaults, product: 37_000.01 })).toBe(false);
   });
   it('marks results outdated only when inputs differ from the calculated ones', () => {
-    const changed = { ...defaults, service_flagship: 30_000 };
+    const changed = { ...defaults, service: 30_000 };
     expect(isOutdated(fields, defaults, null)).toBe(false); // nothing calculated yet
     expect(isOutdated(fields, defaults, defaults)).toBe(false);
     expect(isOutdated(fields, changed, defaults)).toBe(true);

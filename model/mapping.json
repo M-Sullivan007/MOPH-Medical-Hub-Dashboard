@@ -1,5 +1,5 @@
 {
-  "_about": "Single source of truth for the dashboard's 7 inputs, 3 hubs and 2 outputs. Read by backend/config.py, the frontend and model/generator. Hand-edited; never generated.",
+  "_about": "Single source of truth for the dashboard's 3 hub inputs, the fixed sector allocation ratios, the Excel rows they are written to, and the 2 outputs. Read by backend/config.py, the frontend and model/generator. Hand-edited; never generated.",
   "bahtPerMillion": 1000000,
   "maxInputMillion": 1000000,
   "inputSheet": "Input",
@@ -23,75 +23,43 @@
   ],
   "inputs": [
     {
-      "id": "service_flagship",
+      "id": "service",
       "group": "service",
-      "label": "โรงพยาบาลเรือธง (Flagship Hospital)",
-      "workbookLabel": "Service (Flagship Hospital)",
-      "cell": "C6",
-      "sectorName": "โรงพยาบาล",
-      "sector": 26,
-      "default": 22500
+      "label": "งบลงทุน Service Hub",
+      "default": 20615.93
     },
     {
-      "id": "service_marketplace",
-      "group": "service",
-      "label": "ตลาดกลางและข้อมูลบริการสุขภาพ (Health Marketplace / Data)",
-      "workbookLabel": "Service (Health Marketplace/Data)",
-      "cell": "C7",
-      "sectorName": "การบริการอื่น ๆ",
-      "sector": 25,
-      "default": 2500
-    },
-    {
-      "id": "rnd_clinical_trial",
+      "id": "rnd",
       "group": "rnd",
-      "label": "การวิจัยทางคลินิก (Clinical Trial)",
-      "workbookLabel": "R&D (Clinical Trial)",
-      "cell": "C8",
-      "sectorName": "การวิจัยและพัฒนาด้านสุขภาพ",
-      "sector": 40,
-      "default": 4250
+      "label": "งบลงทุน R&D Hub",
+      "default": 21880.33
     },
     {
-      "id": "rnd_data_platform",
-      "group": "rnd",
-      "label": "แพลตฟอร์มข้อมูลและการวิจัย (Data & Research Platform)",
-      "workbookLabel": "R&D (Data&Research Platform)",
-      "cell": "C9",
-      "sectorName": "การบริการอื่น ๆ",
-      "sector": 25,
-      "default": 750
-    },
-    {
-      "id": "product_pharma",
+      "id": "product",
       "group": "product",
-      "label": "ยาที่ผลิตในประเทศ",
-      "workbookLabel": "Product (ยาที่ผลิตในประเทศ)",
-      "cell": "C10",
-      "sectorName": "การผลิตผลิตภัณฑ์ที่ใช้รักษาโรค",
-      "sector": 34,
-      "default": 16548
-    },
-    {
-      "id": "product_devices",
-      "group": "product",
-      "label": "เครื่องมือแพทย์ที่ผลิตในประเทศ",
-      "workbookLabel": "Product (เครื่องมือแพทย์ที่ผลิตในประเทศ)",
-      "cell": "C11",
-      "sectorName": "การผลิตผลิตภัณฑ์อื่น ๆ ที่เกี่ยวข้องกับการแพทย์",
-      "sector": 35,
-      "default": 6723
-    },
-    {
-      "id": "product_health",
-      "group": "product",
-      "label": "ผลิตภัณฑ์สุขภาพ",
-      "workbookLabel": "Product (ผลิตภัณฑ์สุขภาพ)",
-      "cell": "C12",
-      "sectorName": "การผลิตผลิตภัณฑ์อื่น ๆ ที่เกี่ยวข้องกับสุขภาพ",
-      "sector": 38,
-      "default": 1839.4
+      "label": "งบลงทุน Product & Health Manufacturing Hub",
+      "default": 20933.07
     }
+  ],
+  "_allocationsAbout": "Fixed shares of each hub budget (supplied 2026-10-29; never normalised: a hub whose ratios do not sum to 1 is rejected). Each sector amount is written to the temp copy as Input!C{row} (baht) and Input!D{row} (sector code), rows inside table InputImpact; Input!J then sums by sector. clearedInputCells (the old 7 inputs) are written as 0 so nothing is counted twice.",
+  "clearedInputCells": ["C6", "C7", "C8", "C9", "C10", "C11", "C12"],
+  "allocations": [
+    { "hub": "service", "sector": 26, "ratio": 0.440, "row": 13, "sectorName": "โรงพยาบาล (Hospitals)" },
+    { "hub": "service", "sector": 27, "ratio": 0.003, "row": 14, "sectorName": "สถานพยาบาล บ้านพัก หรือสถานพักฟื้น" },
+    { "hub": "service", "sector": 28, "ratio": 0.161, "row": 15, "sectorName": "คลินิกและบริการดูแลสุขภาพผู้ป่วยนอก" },
+    { "hub": "service", "sector": 29, "ratio": 0.059, "row": 16, "sectorName": "ผู้ให้บริการเสริม เช่น ขนส่งผู้ป่วยและห้องปฏิบัติการวินิจฉัย" },
+    { "hub": "service", "sector": 30, "ratio": 0.025, "row": 17, "sectorName": "หน่วยงานจัดทำโครงการสาธารณสุขและส่งเสริมสุขภาพ" },
+    { "hub": "service", "sector": 31, "ratio": 0.058, "row": 18, "sectorName": "หน่วยงานบริหารจัดการด้านสาธารณสุข" },
+    { "hub": "service", "sector": 32, "ratio": 0.088, "row": 19, "sectorName": "ประกันภัยภาคเอกชนที่เกี่ยวกับสุขภาพ" },
+    { "hub": "service", "sector": 33, "ratio": 0.108, "row": 20, "sectorName": "หน่วยงานอื่นที่ให้บริการสุขภาพเสมือนผู้ให้บริการรอง" },
+    { "hub": "service", "sector": 36, "ratio": 0.024, "row": 21, "sectorName": "ธุรกิจสปาและนวดเพื่อสุขภาพ" },
+    { "hub": "service", "sector": 37, "ratio": 0.034, "row": 22, "sectorName": "ศูนย์ฟิตเนส" },
+    { "hub": "product", "sector": 34, "ratio": 0.231, "row": 23, "sectorName": "การผลิตผลิตภัณฑ์ที่ใช้รักษาโรค" },
+    { "hub": "product", "sector": 35, "ratio": 0.506, "row": 24, "sectorName": "การผลิตผลิตภัณฑ์อื่น ๆ ที่เกี่ยวข้องกับการแพทย์" },
+    { "hub": "product", "sector": 38, "ratio": 0.070, "row": 25, "sectorName": "การผลิตผลิตภัณฑ์อื่น ๆ ที่เกี่ยวข้องกับสุขภาพ" },
+    { "hub": "product", "sector": 39, "ratio": 0.193, "row": 26, "sectorName": "การขายส่งและการขายปลีกผลิตภัณฑ์สุขภาพ" },
+    { "hub": "rnd", "sector": 40, "ratio": 0.310, "row": 27, "sectorName": "การวิจัยและพัฒนาด้านสุขภาพ" },
+    { "hub": "rnd", "sector": 41, "ratio": 0.690, "row": 28, "sectorName": "การศึกษาด้านสุขภาพ" }
   ],
   "outputs": {
     "gdpChange": {

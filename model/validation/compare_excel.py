@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.join(REPO, "backend"))
 
 import config  # noqa: E402
 import excel_engine  # noqa: E402
+from allocation import allocate  # noqa: E402
 
 COEFFS = os.path.join(REPO, "model", "generated", "sam-coefficients.json")
 OUT = os.path.join(HERE, "excel-comparison.json")
@@ -41,26 +42,25 @@ def scenarios() -> list:
         s = dict(base)
         s[i] = round(base[i] * 2, 1)
         out.append((f"base with {i} doubled", s))
-    out.append(("R&D over budget (clinical trial 6,000)", {**base, "rnd_clinical_trial": 6000}))
-    out.append(("product pharma 20,000", {**base, "product_pharma": 20000}))
-    out.append(("mixed changes", {**base, "service_flagship": 30000, "rnd_data_platform": 0,
-                                  "product_devices": 1234.5, "product_health": 9999.9}))
+    out.append(("previous baseline totals 25,000 / 5,000 / 25,110.4", {"service": 25000, "rnd": 5000, "product": 25110.4}))
+    out.append(("R&D over budget (6,000)", {**base, "rnd": 6000}))
+    out.append(("mixed changes", {"service": 30000, "rnd": 0, "product": 1234.5}))
     out.append(("all at maximum", {i: config.MAX_INPUT_MILLION for i in ids}))
     out.append(("all 0.1", {i: 0.1 for i in ids}))
-    rng = random.Random(20261022)
+    out.append(("fractional", {"service": 12345.6789, "rnd": 0.0001, "product": 98765.4321}))
+    rng = random.Random(20261029)
     for n in range(5):
         out.append((f"random {n + 1}", {i: round(rng.uniform(0, 50000), 1) for i in ids}))
     return out
 
 
 def model(coeffs: dict, inputs_million: dict) -> tuple:
-    """Same arithmetic as frontend/src/model/engine.ts."""
+    """Same arithmetic as frontend/src/model/engine.ts: allocate, then sum amount x coefficient."""
     total = gdp = 0.0
-    for f in config.INPUTS:
-        baht = inputs_million[f["id"]] * config.BAHT_PER_MILLION
-        c = coeffs["sectors"][str(f["sector"])]
-        total += baht * c["totalImpactPerBaht"]
-        gdp += baht * c["gdpChangePerBaht"]
+    for a in allocate(inputs_million, config.ALLOCATIONS, config.BAHT_PER_MILLION):
+        c = coeffs["sectors"][str(a["sector"])]
+        total += a["baht"] * c["totalImpactPerBaht"]
+        gdp += a["baht"] * c["gdpChangePerBaht"]
     return total, gdp
 
 
@@ -80,8 +80,7 @@ def main() -> int:
     rows, failed = [], 0
     print(f"{'scenario':42} {'C62 rel diff':>13} {'G62 rel diff':>13}")
     for name, inputs in scenarios():
-        values = [float(inputs[f["id"]]) for f in config.INPUTS]
-        excel = excel_engine.calculate(values)["results"]
+        excel = excel_engine.calculate({k: float(v) for k, v in inputs.items()})["results"]
         ours = model(coeffs, inputs)
         ex = (excel["totalImpact"]["value"], excel["gdpChange"]["value"])
         d = (rel(ours[0], ex[0]), rel(ours[1], ex[1]))

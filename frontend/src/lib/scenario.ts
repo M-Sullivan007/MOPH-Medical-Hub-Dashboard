@@ -14,7 +14,7 @@ export function parseAll(fields: InputField[], texts: Record<string, string>, ma
   return Object.fromEntries(fields.map((f) => [f.id, parseAmount(texts[f.id] ?? '', max)]));
 }
 
-/** All 7 values if every field is valid, otherwise null. */
+/** All hub budgets if every field is valid, otherwise null. */
 export function validValues(fields: InputField[], parsed: Record<string, ParseResult>): InputValues | null {
   const out: InputValues = {};
   for (const f of fields) {

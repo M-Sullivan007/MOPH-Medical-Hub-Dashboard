@@ -1,15 +1,19 @@
 // Shapes returned by the Python backend (backend/server.py).
 
+/** One hub budget input (id = hub id). */
 export interface InputField {
   id: string;
   group: string;
   label: string;
-  workbookLabel: string;
-  sheet: string;
-  cell: string;
-  sector: number;
-  sectorName: string;
   default: number; // million THB
+}
+
+/** A fixed share of a hub budget that goes to one SAM sector (model/mapping.json). */
+export interface Allocation {
+  hub: string;
+  sector: number;
+  ratio: number;
+  sectorName: string;
 }
 
 export interface OutputDefinition {
@@ -24,6 +28,7 @@ export interface OutputDefinition {
 export interface DashboardConfig {
   groups: { id: string; code: string; label: string }[];
   inputs: InputField[];
+  allocations: Allocation[];
   inputUnit: string;
   workbookInputUnit: string;
   maxInputMillion: number;

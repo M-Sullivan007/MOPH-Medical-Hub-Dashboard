@@ -1,6 +1,8 @@
-// The generated SAM engine: the 7 inputs times per-sector coefficients that
+// The generated SAM engine: the 3 hub budgets are split into sector amounts with the
+// fixed ratios (lib/allocation.ts), then each amount times the per-sector coefficient that
 // model/generator/build.py derives from the workbook (validated against Excel by
 // model/validation/compare_excel.py). Never edit the coefficients by hand.
+import { allocate, allocationProblems, reconcile } from '../lib/allocation';
 import type { CalculationResponse, DashboardConfig, InputValues } from '../types';
 
 export interface SamCoefficients {
@@ -35,7 +37,7 @@ function validate(config: DashboardConfig, inputs: InputValues): void {
   if (Object.keys(errors).length) throw new ModelInputError('มีค่างบประมาณบางรายการไม่ถูกต้อง', errors);
 }
 
-/** Output!C62 and Output!G62 for the given inputs (million THB). */
+/** Output!C62 and Output!G62 for the given hub budgets (million THB). */
 export function calculateWithModel(
   config: DashboardConfig,
   coefficients: SamCoefficients,
@@ -43,14 +45,21 @@ export function calculateWithModel(
   now: Date = new Date(),
 ): CalculationResponse {
   validate(config, inputs);
+  const problems = allocationProblems(config.inputs.map((f) => f.id), config.allocations);
+  if (problems.length) throw new ModelInputError('การตั้งค่าสัดส่วนการจัดสรรไม่ถูกต้อง: ' + problems.join('; '));
+  const rows = allocate(inputs, config.allocations, 1_000_000);
+  for (const f of config.inputs) {
+    if (!reconcile(rows, f.id, inputs[f.id], 1_000_000).ok) {
+      throw new ModelInputError(`ยอดจัดสรรของ ${f.id} ไม่ตรงกับงบประมาณ`);
+    }
+  }
   let total = 0;
   let gdp = 0;
-  for (const f of config.inputs) {
-    const c = coefficients.sectors[String(f.sector)];
-    if (!c) throw new ModelInputError(`ไม่มีค่าสัมประสิทธิ์ของสาขา ${f.sector} กรุณาสร้างแบบจำลองใหม่`);
-    const baht = inputs[f.id] * 1_000_000;
-    total += baht * c.totalImpactPerBaht;
-    gdp += baht * c.gdpChangePerBaht;
+  for (const a of rows) {
+    const c = coefficients.sectors[String(a.sector)];
+    if (!c) throw new ModelInputError(`ไม่มีค่าสัมประสิทธิ์ของสาขา ${a.sector} กรุณาสร้างแบบจำลองใหม่`);
+    total += a.amount * c.totalImpactPerBaht;
+    gdp += a.amount * c.gdpChangePerBaht;
   }
   return {
     results: {

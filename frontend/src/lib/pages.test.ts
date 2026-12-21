@@ -5,12 +5,13 @@ import { hashFor, neighbours, PAGES, parseHash } from './routes';
 import { hubBudgetStatus, hubSubtotals } from './scenario';
 
 describe('routes', () => {
-  it('has exactly the three pages in order', () => {
-    expect(PAGES.map((p) => p.id)).toEqual(['cover', 'introduction', 'dashboard']);
+  it('has exactly the four pages in order', () => {
+    expect(PAGES.map((p) => p.id)).toEqual(['cover', 'introduction', 'dashboard', 'yearly']);
   });
   it.each([
     ['', 'cover'], ['#', 'cover'], ['#/', 'cover'], ['#/introduction', 'introduction'],
     ['#/dashboard', 'dashboard'], ['#/DASHBOARD/', 'dashboard'], ['#dashboard', 'dashboard'],
+    ['#/yearly', 'yearly'], ['#/Yearly/', 'yearly'],
     // old links to the former input and output pages
     ['#/input', 'dashboard'], ['#/output/', 'dashboard'], ['#/OUTPUT', 'dashboard'],
     ['#/nope', 'cover'], ['#/cover', 'cover'],
@@ -23,33 +24,29 @@ describe('routes', () => {
   it('gives previous and next pages', () => {
     expect(neighbours('cover')).toEqual({ prev: null, next: 'introduction' });
     expect(neighbours('introduction')).toEqual({ prev: 'cover', next: 'dashboard' });
-    expect(neighbours('dashboard')).toEqual({ prev: 'introduction', next: null });
+    expect(neighbours('dashboard')).toEqual({ prev: 'introduction', next: 'yearly' });
+    expect(neighbours('yearly')).toEqual({ prev: 'dashboard', next: null });
   });
 });
 
 describe('hubSubtotals', () => {
-  const spec: [string, string, number][] = [
-    ['service_flagship', 'service', 22_500], ['service_marketplace', 'service', 2_500],
-    ['rnd_clinical_trial', 'rnd', 4_250], ['rnd_data_platform', 'rnd', 750],
-    ['product_pharma', 'product', 16_548], ['product_devices', 'product', 6_723], ['product_health', 'product', 1_839.4],
-  ];
-  const fields: InputField[] = spec.map(([id, group, d]) => ({
-    id, group, default: d, cell: 'C', sector: 0, label: id, workbookLabel: id, sheet: 'Input', sectorName: '',
+  const fields: InputField[] = [['service', 25_000], ['rnd', 5_000], ['product', 37_000]].map(([id, d]) => ({
+    id: id as string, group: id as string, default: d as number, label: id as string,
   }));
   const groups = [{ id: 'service' }, { id: 'rnd' }, { id: 'product' }];
   const parse = (texts: Record<string, string>) =>
     Object.fromEntries(fields.map((f) => [f.id, parseAmount(texts[f.id] ?? String(f.default), 1_000_000)]));
 
-  it('matches the base-case hub split 25,000 / 5,000 / 25,110.4', () => {
+  it('equals each hub budget (one input per hub)', () => {
     const s = hubSubtotals(fields, groups, parse({}));
     expect(s.service).toEqual({ total: 25_000, base: 25_000, complete: true });
     expect(s.rnd).toEqual({ total: 5_000, base: 5_000, complete: true });
-    expect(s.product).toEqual({ total: 25_110.4, base: 25_110.4, complete: true });
+    expect(s.product).toEqual({ total: 37_000, base: 37_000, complete: true });
   });
   it('marks only the hub with an invalid field as incomplete', () => {
-    const s = hubSubtotals(fields, groups, parse({ rnd_data_platform: 'abc', service_flagship: '30,000' }));
-    expect(s.rnd).toEqual({ total: 4_250, base: 5_000, complete: false });
-    expect(s.service).toEqual({ total: 32_500, base: 25_000, complete: true });
+    const s = hubSubtotals(fields, groups, parse({ rnd: 'abc', service: '30,000' }));
+    expect(s.rnd).toEqual({ total: 0, base: 5_000, complete: false });
+    expect(s.service).toEqual({ total: 30_000, base: 25_000, complete: true });
     expect(s.product.complete).toBe(true);
   });
 });

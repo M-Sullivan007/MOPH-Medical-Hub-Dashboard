@@ -19,6 +19,9 @@
   --red-soft: #fdece9;
   --red-border: #f3b8ae;
   --green-soft: #e3f4e6;
+  --coral: #b4533c;          /* lower-than-reference accent: borders and bars only */
+  --coral-text: #a2462f;     /* coral for text (6.1:1 on white, 5.3:1 on coral-soft) */
+  --coral-soft: #fbece7;
   --green-text: #22663a;
   --info-soft: #eaf4f0;
   --info-border: #c4dfd3;

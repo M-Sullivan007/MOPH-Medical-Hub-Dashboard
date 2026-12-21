@@ -14,7 +14,7 @@ class ValidationError(ValueError):
 
 
 def validate_inputs(payload) -> list:
-    """Return the 7 values (million THB) in workbook order, or raise ValidationError.
+    """Return {hub id: budget (million THB)} for the 3 hubs, or raise ValidationError.
 
     Values are never adjusted or rounded: invalid input is rejected, not "fixed".
     """
@@ -28,7 +28,7 @@ def validate_inputs(payload) -> list:
         raise ValidationError("ไม่รู้จักรายการงบประมาณ: " + ", ".join(unknown))
 
     errors = {}
-    values = []
+    values = {}
     for field in INPUTS:
         fid = field["id"]
         if fid not in inputs:
@@ -45,7 +45,7 @@ def validate_inputs(payload) -> list:
         elif v > MAX_INPUT_MILLION:
             errors[fid] = f"เกินวงเงินสูงสุด {MAX_INPUT_MILLION:,} ล้านบาท"
         else:
-            values.append(float(v))
+            values[fid] = float(v)
 
     if errors:
         raise ValidationError("มีค่างบประมาณบางรายการไม่ถูกต้อง", errors)

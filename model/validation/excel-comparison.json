@@ -1,46 +1,38 @@
 {
   "about": "Excel (backend/excel_engine.py) vs generated coefficients; outputs only.",
-  "date": "2026-10-22",
+  "date": "2026-10-29",
   "excelVersion": "16.73",
-  "workbookSha256": "83a3a19ff0fa02ea611eb6ed7187e0c708b100a9da1efbcf487f68c6fa2196bf",
-  "coefficientsSha256": "59e28e2cd03b102e0fe36e0da4fdb54ac46402cc562c181a42a627782e59a6d8",
+  "workbookSha256": "eb3c7bacfe626ac8419fb4cb537b175843a7b36e2bd67dc036a3b8bab88ad681",
+  "coefficientsSha256": "c12f7c2f7135faaf293828a5d5427a90ef919eb535811a38cfa152677257080b",
   "relativeTolerance": 1e-12,
   "scenarios": [
     {
       "name": "base case",
       "inputsMillion": {
-        "service_flagship": 22500,
-        "service_marketplace": 2500,
-        "rnd_clinical_trial": 4250,
-        "rnd_data_platform": 750,
-        "product_pharma": 16548,
-        "product_devices": 6723,
-        "product_health": 1839.4
+        "service": 25000,
+        "rnd": 5000,
+        "product": 37000
       },
       "excel": {
-        "totalImpact": 161424279558.78577,
-        "gdpChange": 0.0038153380703427582
+        "totalImpact": 194721277089.40045,
+        "gdpChange": 0.004799161324386697
       },
       "model": {
-        "totalImpact": 161424279558.78568,
-        "gdpChange": 0.0038153380703427582
+        "totalImpact": 194721277089.4004,
+        "gdpChange": 0.004799161324386698
       },
       "relativeDifference": {
-        "totalImpact": 5.671559112745447e-16,
-        "gdpChange": 0.0
+        "totalImpact": 3.1344882881996265e-16,
+        "gdpChange": 1.8073194030401694e-16
       },
       "pass": true
     },
     {
       "name": "all zero",
       "inputsMillion": {
-        "service_flagship": 0,
-        "service_marketplace": 0,
-        "rnd_clinical_trial": 0,
-        "rnd_data_platform": 0,
-        "product_pharma": 0,
-        "product_devices": 0,
-        "product_health": 0
+        "service": 0,
+        "rnd": 0,
+        "product": 0
       },
       "excel": {
         "totalImpact": 0.0,
@@ -57,551 +49,316 @@
       "pass": true
     },
     {
-      "name": "only service_flagship = 1,000",
+      "name": "only service = 1,000",
       "inputsMillion": {
-        "service_flagship": 1000,
-        "service_marketplace": 0,
-        "rnd_clinical_trial": 0,
-        "rnd_data_platform": 0,
-        "product_pharma": 0,
-        "product_devices": 0,
-        "product_health": 0
+        "service": 1000,
+        "rnd": 0,
+        "product": 0
       },
       "excel": {
-        "totalImpact": 2909292868.96414,
-        "gdpChange": 7.197218494760932e-05
+        "totalImpact": 3019537283.3454366,
+        "gdpChange": 8.078588517204224e-05
       },
       "model": {
-        "totalImpact": 2909292868.9641395,
-        "gdpChange": 7.197218494760937e-05
-      },
-      "relativeDifference": {
-        "totalImpact": 1.6390139449003082e-16,
-        "gdpChange": 7.532091552276247e-16
-      },
-      "pass": true
-    },
-    {
-      "name": "only service_marketplace = 1,000",
-      "inputsMillion": {
-        "service_flagship": 0,
-        "service_marketplace": 1000,
-        "rnd_clinical_trial": 0,
-        "rnd_data_platform": 0,
-        "product_pharma": 0,
-        "product_devices": 0,
-        "product_health": 0
-      },
-      "excel": {
-        "totalImpact": 3237458701.0346365,
-        "gdpChange": 8.79683137090363e-05
-      },
-      "model": {
-        "totalImpact": 3237458701.034635,
-        "gdpChange": 8.796831370903627e-05
-      },
-      "relativeDifference": {
-        "totalImpact": 4.418624627249169e-16,
-        "gdpChange": 3.081229271006626e-16
-      },
-      "pass": true
-    },
-    {
-      "name": "only rnd_clinical_trial = 1,000",
-      "inputsMillion": {
-        "service_flagship": 0,
-        "service_marketplace": 0,
-        "rnd_clinical_trial": 1000,
-        "rnd_data_platform": 0,
-        "product_pharma": 0,
-        "product_devices": 0,
-        "product_health": 0
-      },
-      "excel": {
-        "totalImpact": 3353971340.4125233,
-        "gdpChange": 8.774244638500108e-05
-      },
-      "model": {
-        "totalImpact": 3353971340.412522,
-        "gdpChange": 8.77424463850011e-05
-      },
-      "relativeDifference": {
-        "totalImpact": 4.265127305570323e-16,
-        "gdpChange": 1.5445804983146113e-16
-      },
-      "pass": true
-    },
-    {
-      "name": "only rnd_data_platform = 1,000",
-      "inputsMillion": {
-        "service_flagship": 0,
-        "service_marketplace": 0,
-        "rnd_clinical_trial": 0,
-        "rnd_data_platform": 1000,
-        "product_pharma": 0,
-        "product_devices": 0,
-        "product_health": 0
-      },
-      "excel": {
-        "totalImpact": 3237458701.0346365,
-        "gdpChange": 8.79683137090363e-05
-      },
-      "model": {
-        "totalImpact": 3237458701.034635,
-        "gdpChange": 8.796831370903627e-05
-      },
-      "relativeDifference": {
-        "totalImpact": 4.418624627249169e-16,
-        "gdpChange": 3.081229271006626e-16
-      },
-      "pass": true
-    },
-    {
-      "name": "only product_pharma = 1,000",
-      "inputsMillion": {
-        "service_flagship": 0,
-        "service_marketplace": 0,
-        "rnd_clinical_trial": 0,
-        "rnd_data_platform": 0,
-        "product_pharma": 1000,
-        "product_devices": 0,
-        "product_health": 0
-      },
-      "excel": {
-        "totalImpact": 2955918878.702009,
-        "gdpChange": 6.628425891365171e-05
-      },
-      "model": {
-        "totalImpact": 2955918878.702008,
-        "gdpChange": 6.628425891365171e-05
-      },
-      "relativeDifference": {
-        "totalImpact": 4.8394815057899535e-16,
-        "gdpChange": 0.0
-      },
-      "pass": true
-    },
-    {
-      "name": "only product_devices = 1,000",
-      "inputsMillion": {
-        "service_flagship": 0,
-        "service_marketplace": 0,
-        "rnd_clinical_trial": 0,
-        "rnd_data_platform": 0,
-        "product_pharma": 0,
-        "product_devices": 1000,
-        "product_health": 0
-      },
-      "excel": {
-        "totalImpact": 2518260731.162068,
-        "gdpChange": 4.9193803711962686e-05
-      },
-      "model": {
-        "totalImpact": 2518260731.162068,
-        "gdpChange": 4.919380371196267e-05
+        "totalImpact": 3019537283.3454366,
+        "gdpChange": 8.078588517204224e-05
       },
       "relativeDifference": {
         "totalImpact": 0.0,
-        "gdpChange": 2.754925647835842e-16
-      },
-      "pass": true
-    },
-    {
-      "name": "only product_health = 1,000",
-      "inputsMillion": {
-        "service_flagship": 0,
-        "service_marketplace": 0,
-        "rnd_clinical_trial": 0,
-        "rnd_data_platform": 0,
-        "product_pharma": 0,
-        "product_devices": 0,
-        "product_health": 1000
-      },
-      "excel": {
-        "totalImpact": 2905435757.101971,
-        "gdpChange": 5.956270168114091e-05
-      },
-      "model": {
-        "totalImpact": 2905435757.101972,
-        "gdpChange": 5.956270168114093e-05
-      },
-      "relativeDifference": {
-        "totalImpact": 3.2823796364284193e-16,
-        "gdpChange": 3.4130068247961664e-16
-      },
-      "pass": true
-    },
-    {
-      "name": "base with service_flagship doubled",
-      "inputsMillion": {
-        "service_flagship": 45000,
-        "service_marketplace": 2500,
-        "rnd_clinical_trial": 4250,
-        "rnd_data_platform": 750,
-        "product_pharma": 16548,
-        "product_devices": 6723,
-        "product_health": 1839.4
-      },
-      "excel": {
-        "totalImpact": 226883369110.47888,
-        "gdpChange": 0.005434712231663968
-      },
-      "model": {
-        "totalImpact": 226883369110.47882,
-        "gdpChange": 0.005434712231663969
-      },
-      "relativeDifference": {
-        "totalImpact": 2.6901555847524225e-16,
-        "gdpChange": 1.5959662646624434e-16
-      },
-      "pass": true
-    },
-    {
-      "name": "base with service_marketplace doubled",
-      "inputsMillion": {
-        "service_flagship": 22500,
-        "service_marketplace": 5000,
-        "rnd_clinical_trial": 4250,
-        "rnd_data_platform": 750,
-        "product_pharma": 16548,
-        "product_devices": 6723,
-        "product_health": 1839.4
-      },
-      "excel": {
-        "totalImpact": 169517926311.37234,
-        "gdpChange": 0.004035258854615348
-      },
-      "model": {
-        "totalImpact": 169517926311.37228,
-        "gdpChange": 0.004035258854615349
-      },
-      "relativeDifference": {
-        "totalImpact": 3.600513383929082e-16,
-        "gdpChange": 2.1494574926620977e-16
-      },
-      "pass": true
-    },
-    {
-      "name": "base with rnd_clinical_trial doubled",
-      "inputsMillion": {
-        "service_flagship": 22500,
-        "service_marketplace": 2500,
-        "rnd_clinical_trial": 8500,
-        "rnd_data_platform": 750,
-        "product_pharma": 16548,
-        "product_devices": 6723,
-        "product_health": 1839.4
-      },
-      "excel": {
-        "totalImpact": 175678657755.539,
-        "gdpChange": 0.0041882434674790124
-      },
-      "model": {
-        "totalImpact": 175678657755.5389,
-        "gdpChange": 0.0041882434674790124
-      },
-      "relativeDifference": {
-        "totalImpact": 5.211374878694587e-16,
         "gdpChange": 0.0
       },
       "pass": true
     },
     {
-      "name": "base with rnd_data_platform doubled",
+      "name": "only rnd = 1,000",
       "inputsMillion": {
-        "service_flagship": 22500,
-        "service_marketplace": 2500,
-        "rnd_clinical_trial": 4250,
-        "rnd_data_platform": 1500,
-        "product_pharma": 16548,
-        "product_devices": 6723,
-        "product_health": 1839.4
+        "service": 0,
+        "rnd": 1000,
+        "product": 0
       },
       "excel": {
-        "totalImpact": 163852373584.5617,
-        "gdpChange": 0.0038813143056245342
+        "totalImpact": 3314567566.2279253,
+        "gdpChange": 9.248357029485924e-05
       },
       "model": {
-        "totalImpact": 163852373584.56168,
-        "gdpChange": 0.0038813143056245355
+        "totalImpact": 3314567566.227926,
+        "gdpChange": 9.248357029485927e-05
       },
       "relativeDifference": {
-        "totalImpact": 1.8625044884839794e-16,
-        "gdpChange": 3.3520671209162917e-16
+        "totalImpact": 1.4386104632821817e-16,
+        "gdpChange": 2.93079670537376e-16
       },
       "pass": true
     },
     {
-      "name": "base with product_pharma doubled",
+      "name": "only product = 1,000",
       "inputsMillion": {
-        "service_flagship": 22500,
-        "service_marketplace": 2500,
-        "rnd_clinical_trial": 4250,
-        "rnd_data_platform": 750,
-        "product_pharma": 33096,
-        "product_devices": 6723,
-        "product_health": 1839.4
+        "service": 0,
+        "rnd": 0,
+        "product": 1000
       },
       "excel": {
-        "totalImpact": 210338825163.54657,
-        "gdpChange": 0.004912209986845865
+        "totalImpact": 2774594788.5033746,
+        "gdpChange": 6.262422550300931e-05
       },
       "model": {
-        "totalImpact": 210338825163.5465,
-        "gdpChange": 0.004912209986845866
+        "totalImpact": 2774594788.503375,
+        "gdpChange": 6.26242255030093e-05
       },
       "relativeDifference": {
-        "totalImpact": 2.9017541674744454e-16,
-        "gdpChange": 1.7657260994767392e-16
+        "totalImpact": 1.7185830528440243e-16,
+        "gdpChange": 2.1641029565176117e-16
       },
       "pass": true
     },
     {
-      "name": "base with product_devices doubled",
+      "name": "base with service doubled",
       "inputsMillion": {
-        "service_flagship": 22500,
-        "service_marketplace": 2500,
-        "rnd_clinical_trial": 4250,
-        "rnd_data_platform": 750,
-        "product_pharma": 16548,
-        "product_devices": 13446,
-        "product_health": 1839.4
+        "service": 50000,
+        "rnd": 5000,
+        "product": 37000
       },
       "excel": {
-        "totalImpact": 178354546454.38834,
-        "gdpChange": 0.004146068012698283
+        "totalImpact": 270209709173.03638,
+        "gdpChange": 0.006818808453687752
       },
       "model": {
-        "totalImpact": 178354546454.38828,
-        "gdpChange": 0.004146068012698283
+        "totalImpact": 270209709173.03632,
+        "gdpChange": 0.006818808453687755
       },
       "relativeDifference": {
-        "totalImpact": 3.422125057272307e-16,
+        "totalImpact": 2.258806925805705e-16,
+        "gdpChange": 3.8160409280274596e-16
+      },
+      "pass": true
+    },
+    {
+      "name": "base with rnd doubled",
+      "inputsMillion": {
+        "service": 25000,
+        "rnd": 10000,
+        "product": 37000
+      },
+      "excel": {
+        "totalImpact": 211294114920.54007,
+        "gdpChange": 0.005261579175860993
+      },
+      "model": {
+        "totalImpact": 211294114920.54,
+        "gdpChange": 0.005261579175860993
+      },
+      "relativeDifference": {
+        "totalImpact": 2.8886349377479384e-16,
         "gdpChange": 0.0
       },
       "pass": true
     },
     {
-      "name": "base with product_health doubled",
+      "name": "base with product doubled",
       "inputsMillion": {
-        "service_flagship": 22500,
-        "service_marketplace": 2500,
-        "rnd_clinical_trial": 4250,
-        "rnd_data_platform": 750,
-        "product_pharma": 16548,
-        "product_devices": 6723,
-        "product_health": 3678.8
+        "service": 25000,
+        "rnd": 5000,
+        "product": 74000
       },
       "excel": {
-        "totalImpact": 166768538090.3991,
-        "gdpChange": 0.003924897703815049
+        "totalImpact": 297381284264.02527,
+        "gdpChange": 0.007116257667998041
       },
       "model": {
-        "totalImpact": 166768538090.39905,
-        "gdpChange": 0.003924897703815049
+        "totalImpact": 297381284264.02527,
+        "gdpChange": 0.007116257667998041
       },
       "relativeDifference": {
-        "totalImpact": 3.659872356554153e-16,
+        "totalImpact": 0.0,
         "gdpChange": 0.0
       },
       "pass": true
     },
     {
-      "name": "R&D over budget (clinical trial 6,000)",
+      "name": "previous baseline totals 25,000 / 5,000 / 25,110.4",
       "inputsMillion": {
-        "service_flagship": 22500,
-        "service_marketplace": 2500,
-        "rnd_clinical_trial": 6000,
-        "rnd_data_platform": 750,
-        "product_pharma": 16548,
-        "product_devices": 6723,
-        "product_health": 1839.4
+        "service": 25000,
+        "rnd": 5000,
+        "product": 25110.4
       },
       "excel": {
-        "totalImpact": 167293729404.50766,
-        "gdpChange": 0.003968887351516508
+        "totalImpact": 161732454892.01068,
+        "gdpChange": 0.004054584332846118
       },
       "model": {
-        "totalImpact": 167293729404.5076,
-        "gdpChange": 0.00396888735151651
+        "totalImpact": 161732454892.01068,
+        "gdpChange": 0.004054584332846117
       },
       "relativeDifference": {
-        "totalImpact": 3.6483827856105785e-16,
-        "gdpChange": 6.556208285858642e-16
+        "totalImpact": 0.0,
+        "gdpChange": 2.1392124735498065e-16
       },
       "pass": true
     },
     {
-      "name": "product pharma 20,000",
+      "name": "R&D over budget (6,000)",
       "inputsMillion": {
-        "service_flagship": 22500,
-        "service_marketplace": 2500,
-        "rnd_clinical_trial": 4250,
-        "rnd_data_platform": 750,
-        "product_pharma": 20000,
-        "product_devices": 6723,
-        "product_health": 1839.4
+        "service": 25000,
+        "rnd": 6000,
+        "product": 37000
       },
       "excel": {
-        "totalImpact": 171628111528.0651,
-        "gdpChange": 0.004044151332112683
+        "totalImpact": 198035844655.62836,
+        "gdpChange": 0.004891644894681556
       },
       "model": {
-        "totalImpact": 171628111528.065,
-        "gdpChange": 0.004044151332112684
+        "totalImpact": 198035844655.62833,
+        "gdpChange": 0.004891644894681557
       },
       "relativeDifference": {
-        "totalImpact": 5.334367054433798e-16,
-        "gdpChange": 2.144731160530755e-16
+        "totalImpact": 1.541012849369169e-16,
+        "gdpChange": 1.773149434725818e-16
       },
       "pass": true
     },
     {
       "name": "mixed changes",
       "inputsMillion": {
-        "service_flagship": 30000,
-        "service_marketplace": 2500,
-        "rnd_clinical_trial": 4250,
-        "rnd_data_platform": 0,
-        "product_pharma": 16548,
-        "product_devices": 1234.5,
-        "product_health": 9999.9
+        "service": 30000,
+        "rnd": 0,
+        "product": 1234.5
       },
       "excel": {
-        "totalImpact": 190704216523.08844,
-        "gdpChange": 0.0045052144575638935
+        "totalImpact": 94011355766.77054,
+        "gdpChange": 0.0025008861615447332
       },
       "model": {
-        "totalImpact": 190704216523.08838,
-        "gdpChange": 0.004505214457563894
+        "totalImpact": 94011355766.77052,
+        "gdpChange": 0.002500886161544733
       },
       "relativeDifference": {
-        "totalImpact": 3.2005142499096506e-16,
-        "gdpChange": 1.925239622127583e-16
+        "totalImpact": 1.623079354408524e-16,
+        "gdpChange": 1.7341087957651307e-16
       },
       "pass": true
     },
     {
       "name": "all at maximum",
       "inputsMillion": {
-        "service_flagship": 1000000,
-        "service_marketplace": 1000000,
-        "rnd_clinical_trial": 1000000,
-        "rnd_data_platform": 1000000,
-        "product_pharma": 1000000,
-        "product_devices": 1000000,
-        "product_health": 1000000
+        "service": 1000000,
+        "rnd": 1000000,
+        "product": 1000000
       },
       "excel": {
-        "totalImpact": 21117796978411.984,
-        "gdpChange": 0.5106920230574384
+        "totalImpact": 9108699638076.736,
+        "gdpChange": 0.23589368096991079
       },
       "model": {
-        "totalImpact": 21117796978411.98,
-        "gdpChange": 0.5106920230574383
+        "totalImpact": 9108699638076.738,
+        "gdpChange": 0.2358936809699108
       },
       "relativeDifference": {
-        "totalImpact": 1.8497431356089028e-16,
-        "gdpChange": 2.1739580304748323e-16
+        "totalImpact": 2.1442413051314466e-16,
+        "gdpChange": 1.176613782171183e-16
       },
       "pass": true
     },
     {
       "name": "all 0.1",
       "inputsMillion": {
-        "service_flagship": 0.1,
-        "service_marketplace": 0.1,
-        "rnd_clinical_trial": 0.1,
-        "rnd_data_platform": 0.1,
-        "product_pharma": 0.1,
-        "product_devices": 0.1,
-        "product_health": 0.1
+        "service": 0.1,
+        "rnd": 0.1,
+        "product": 0.1
       },
       "excel": {
-        "totalImpact": 2111779.697841198,
-        "gdpChange": 5.1069202305743825e-08
+        "totalImpact": 910869.9638076737,
+        "gdpChange": 2.358936809699108e-08
       },
       "model": {
-        "totalImpact": 2111779.6978411977,
-        "gdpChange": 5.106920230574383e-08
+        "totalImpact": 910869.9638076738,
+        "gdpChange": 2.358936809699108e-08
       },
       "relativeDifference": {
-        "totalImpact": 2.2050656504737177e-16,
-        "gdpChange": 1.2957799616306025e-16
+        "totalImpact": 1.2780674130507987e-16,
+        "gdpChange": 0.0
+      },
+      "pass": true
+    },
+    {
+      "name": "fractional",
+      "inputsMillion": {
+        "service": 12345.6789,
+        "rnd": 0.0001,
+        "product": 98765.4321
+      },
+      "excel": {
+        "totalImpact": 311312291247.16174,
+        "gdpChange": 0.007182465298967215
+      },
+      "model": {
+        "totalImpact": 311312291247.16174,
+        "gdpChange": 0.0071824652989672146
+      },
+      "relativeDifference": {
+        "totalImpact": 0.0,
+        "gdpChange": 1.2076100640724621e-16
       },
       "pass": true
     },
     {
       "name": "random 1",
       "inputsMillion": {
-        "service_flagship": 33987.5,
-        "service_marketplace": 28964.3,
-        "rnd_clinical_trial": 42694.1,
-        "rnd_data_platform": 2425.8,
-        "product_pharma": 41180.5,
-        "product_devices": 11522.4,
-        "product_health": 146.3
+        "service": 26682.8,
+        "rnd": 11279.4,
+        "product": 48524.5
       },
       "excel": {
-        "totalImpact": 494866221644.3662,
-        "gdpChange": 0.012258737211611073
+        "totalImpact": 252591867645.2929,
+        "gdpChange": 0.006237562030073178
       },
       "model": {
-        "totalImpact": 494866221644.3661,
-        "gdpChange": 0.012258737211611073
+        "totalImpact": 252591867645.2929,
+        "gdpChange": 0.006237562030073179
       },
       "relativeDifference": {
-        "totalImpact": 2.46673357689233e-16,
-        "gdpChange": 0.0
+        "totalImpact": 0.0,
+        "gdpChange": 1.390546072017544e-16
       },
       "pass": true
     },
     {
       "name": "random 2",
       "inputsMillion": {
-        "service_flagship": 41275.0,
-        "service_marketplace": 6583.5,
-        "rnd_clinical_trial": 9942.6,
-        "rnd_data_platform": 15426.7,
-        "product_pharma": 35102.6,
-        "product_devices": 32883.1,
-        "product_health": 5329.9
+        "service": 23009.4,
+        "rnd": 9055.2,
+        "product": 34252.4
       },
       "excel": {
-        "totalImpact": 426739711639.37134,
-        "gdpChange": 0.010041097997012222
+        "totalImpact": 194528343926.8486,
+        "gdpChange": 0.004841321993630873
       },
       "model": {
-        "totalImpact": 426739711639.37115,
-        "gdpChange": 0.010041097997012223
+        "totalImpact": 194528343926.8486,
+        "gdpChange": 0.004841321993630875
       },
       "relativeDifference": {
-        "totalImpact": 4.29079984252177e-16,
-        "gdpChange": 1.7276232902945299e-16
+        "totalImpact": 0.0,
+        "gdpChange": 3.5831607115968883e-16
       },
       "pass": true
     },
     {
       "name": "random 3",
       "inputsMillion": {
-        "service_flagship": 9671.7,
-        "service_marketplace": 7514.4,
-        "rnd_clinical_trial": 5791.0,
-        "rnd_data_platform": 29512.0,
-        "product_pharma": 254.7,
-        "product_devices": 5745.8,
-        "product_health": 7046.6
+        "service": 49010.2,
+        "rnd": 21205.1,
+        "product": 4350.4
       },
       "excel": {
-        "totalImpact": 203127835374.58942,
-        "gdpChange": 0.005180614750669426
+        "totalImpact": 230344460030.7414,
+        "gdpChange": 0.0061928961765466365
       },
       "model": {
-        "totalImpact": 203127835374.58936,
-        "gdpChange": 0.005180614750669426
+        "totalImpact": 230344460030.74136,
+        "gdpChange": 0.0061928961765466365
       },
       "relativeDifference": {
-        "totalImpact": 3.0047657494820766e-16,
+        "totalImpact": 1.3248670326574024e-16,
         "gdpChange": 0.0
       },
       "pass": true
@@ -609,54 +366,46 @@
     {
       "name": "random 4",
       "inputsMillion": {
-        "service_flagship": 17385.2,
-        "service_marketplace": 2852.6,
-        "rnd_clinical_trial": 41686.0,
-        "rnd_data_platform": 7416.8,
-        "product_pharma": 22871.1,
-        "product_devices": 45773.6,
-        "product_health": 28145.1
+        "service": 13565.8,
+        "rnd": 13085.6,
+        "product": 21180.6
       },
       "excel": {
-        "totalImpact": 488287801664.16907,
-        "gdpChange": 0.011256433853275703
+        "totalImpact": 143103126600.41425,
+        "gdpChange": 0.0036325468392063394
       },
       "model": {
-        "totalImpact": 488287801664.16907,
-        "gdpChange": 0.011256433853275703
+        "totalImpact": 143103126600.41425,
+        "gdpChange": 0.0036325468392063402
       },
       "relativeDifference": {
         "totalImpact": 0.0,
-        "gdpChange": 0.0
+        "gdpChange": 2.3877510088153737e-16
       },
       "pass": true
     },
     {
       "name": "random 5",
       "inputsMillion": {
-        "service_flagship": 25651.8,
-        "service_marketplace": 25682.4,
-        "rnd_clinical_trial": 4748.0,
-        "rnd_data_platform": 8884.3,
-        "product_pharma": 30764.0,
-        "product_devices": 20820.3,
-        "product_health": 4445.2
+        "service": 43691.5,
+        "rnd": 11557.5,
+        "product": 25038.6
       },
       "excel": {
-        "totalImpact": 358743593734.2988,
-        "gdpChange": 0.00863175835291798
+        "totalImpact": 239708196933.38702,
+        "gdpChange": 0.006166558298356767
       },
       "model": {
-        "totalImpact": 358743593734.2987,
-        "gdpChange": 0.008631758352917981
+        "totalImpact": 239708196933.38702,
+        "gdpChange": 0.006166558298356768
       },
       "relativeDifference": {
-        "totalImpact": 3.4027175573875363e-16,
-        "gdpChange": 2.0096988412452265e-16
+        "totalImpact": 0.0,
+        "gdpChange": 1.4065572658569262e-16
       },
       "pass": true
     }
   ],
-  "passed": 26,
+  "passed": 19,
   "failed": 0
 }

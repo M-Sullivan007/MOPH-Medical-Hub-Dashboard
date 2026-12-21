@@ -30,8 +30,8 @@ MAX_BODY_BYTES = 10_000
 def public_config() -> dict:
     return {
         "groups": config.GROUPS,
-        "inputs": [{k: f[k] for k in ("id", "group", "label", "workbookLabel", "cell", "sector", "sectorName", "default")}
-                   | {"sheet": config.INPUT_SHEET} for f in config.INPUTS],
+        "inputs": [{k: f[k] for k in ("id", "group", "label", "default")} for f in config.INPUTS],
+        "allocations": [{k: a[k] for k in ("hub", "sector", "ratio", "sectorName")} for a in config.ALLOCATIONS],
         "inputUnit": "ล้านบาท",
         "workbookInputUnit": "baht",
         "maxInputMillion": config.MAX_INPUT_MILLION,

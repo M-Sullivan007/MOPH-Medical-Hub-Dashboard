@@ -2,7 +2,8 @@
 this generator reproduces them. Anything unrecognised is an error, never ignored.
 
 The chain (all sheet/cell positions are checked, not assumed):
-  Input!C6:C12 (baht, sector code in D) -> Input!J = SUMIF(InputImpact by sector)
+  Input!C (baht) + D (sector code), rows of table InputImpact -> Input!J = SUMIF by sector
+  (the dashboard writes C6:C12 = 0 and its 16 sector allocations into rows 13-28)
   -> 'Exogenous demand shock vector' cells = Input!J (normally on the diagonal)
   -> 'multiplier effects' = MMULT('Matrix (I-A) inv', shock); AR = row sums
   -> 'Matrix (I-A) inv' = MINVERSE('Matrix (I-A)') = 'Matrix-I' - 'Matrix-A'
@@ -39,7 +40,7 @@ class AuditError(RuntimeError):
 class Structure:
     accounts: list                 # 133 account names
     empty_a_columns: list          # account indices whose Matrix-A column is empty (exogenous)
-    input_rows: dict               # mapping input id -> Input row
+    input_rows: dict               # cleared input cell (C6..C12) -> Input row (the stored scenario)
     shock_cells: list              # (account index m, sector k) for every shock formula cell
     output_accounts: dict          # sector k -> account index whose total impact is Output!F(4+k)
     warnings: list = field(default_factory=list)
@@ -135,22 +136,31 @@ def audit(wb: Workbook, mapping: dict) -> Structure:
         r1, _ = split_ref(table["ref"].split(":")[0])
         r2, _ = split_ref(table["ref"].split(":")[1])
         t_first, t_last = r1 + 1, r2
+    # The old input cells: the stored scenario lives here; the dashboard writes them as 0.
     input_rows = {}
-    for f in mapping["inputs"]:
-        row, col = split_ref(f["cell"])
-        if col != 3:
-            problems.append(f"mapping: {f['id']} cell {f['cell']} is not in column C of Input")
-        sector = inp.at(row, 4).value
-        if sector != float(f["sector"]):
-            problems.append(f"Input!D{row}: sector {sector!r} differs from mapping.json sector {f['sector']} ({f['id']})")
+    for cell in mapping["clearedInputCells"]:
+        row, col = split_ref(cell)
+        if col != 3 or not t_first <= row <= t_last:
+            problems.append(f"mapping: cleared cell {cell} is not in column C of table InputImpact")
+        input_rows[cell] = row
+    # Allocation rows: the dashboard fills C (baht) and D (sector code); both must be empty here.
+    alloc_rows = set()
+    for a in mapping["allocations"]:
+        row = a["row"]
         if not t_first <= row <= t_last:
-            problems.append(f"Input!{f['cell']}: outside table InputImpact")
-        input_rows[f["id"]] = row
+            problems.append(f"mapping: sector {a['sector']} row {row} is outside table InputImpact")
+        for col, letter in ((3, "C"), (4, "D")):
+            cell = inp.at(row, col)
+            if cell.value not in (None, "") or cell.formula:
+                problems.append(f"Input!{letter}{row}: must be empty (the dashboard writes sector {a['sector']} here)")
+        if inp.get(f"E{row}").formula is None:
+            problems.append(f"Input!E{row}: expected the table's sector-name formula")
+        alloc_rows.add(row)
     for row in range(t_first, t_last + 1):
-        if row in input_rows.values():
+        if row in input_rows.values() or row in alloc_rows:
             continue
         if inp.at(row, 3).value not in (None, 0.0, "") or inp.at(row, 3).formula:
-            problems.append(f"Input!C{row}: an amount outside the 7 mapped inputs would add a fixed term")
+            problems.append(f"Input!C{row}: an amount outside the dashboard's input rows would add a fixed term")
     for k in range(1, SECTORS + 1):
         r = 5 + k
         if inp.at(r, 8).value != float(k):
@@ -179,9 +189,13 @@ def audit(wb: Workbook, mapping: dict) -> Structure:
             if c - 1 == k and accounts[acct] == f"COM_D_SEC{k}":
                 verified["shock on own COM_D row/column"] += 1
             else:
-                verified["shock outside the diagonal"] += 1
-                warnings.append(f"{SHOCK}!{ref} = Input!J{5 + k}: sector {k}'s shock is also placed in column "
-                                f"{shock.at(4, c).value} on row {accounts[acct]}; Excel counts it there too")
+                # MMULT + row sums would add this sector's shock a second time (the AE79 case).
+                problems.append(f"{SHOCK}!{ref} = Input!J{5 + k}: sector {k}'s shock is also placed in column "
+                                f"{shock.at(4, c).value} on row {accounts[acct]}; Excel would count it twice")
+    placed = Counter(k for _, k in shock_cells)
+    for k in range(1, SECTORS + 1):
+        if placed[k] != 1:
+            problems.append(f"{SHOCK}: sector {k}'s shock (Input!J{5 + k}) is placed {placed[k]} times, expected once")
     mult = wb.sheet(MULT)
     b5 = mult.get("B5")
     want = f"MMULT('Matrix (I-A) inv'!{rng},'Exogenous demand shock vector'!B5:AQ137)"

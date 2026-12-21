@@ -10,7 +10,8 @@ export const MODEL_COEFFICIENTS: SamCoefficients = { source, sectors };
 
 export const MODEL_CONFIG: DashboardConfig = {
   groups: mapping.groups,
-  inputs: mapping.inputs.map((f) => ({ ...f, sheet: mapping.inputSheet })),
+  inputs: mapping.inputs,
+  allocations: mapping.allocations.map(({ hub, sector, ratio, sectorName }) => ({ hub, sector, ratio, sectorName })),
   inputUnit: 'ล้านบาท',
   workbookInputUnit: 'baht',
   maxInputMillion: mapping.maxInputMillion,

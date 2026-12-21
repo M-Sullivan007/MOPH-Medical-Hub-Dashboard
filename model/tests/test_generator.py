@@ -48,18 +48,21 @@ class Pure(unittest.TestCase):
         self.assertEqual(shift_formula("LOG10(A1)", 1, 0), "LOG10(A2)")  # function names untouched
 
     def test_mapping_matches_the_model_invariants(self):
-        rows = [(f["cell"], f["sector"], f["default"]) for f in MAPPING["inputs"]]
-        self.assertEqual(rows, [("C6", 26, 22500), ("C7", 25, 2500), ("C8", 40, 4250), ("C9", 25, 750),
-                                ("C10", 34, 16548), ("C11", 35, 6723), ("C12", 38, 1839.4)])
+        self.assertEqual([(f["id"], f["default"]) for f in MAPPING["inputs"]],
+                         [("service", 20615.93), ("rnd", 21880.33), ("product", 20933.07)])
+        self.assertEqual([(a["sector"], a["row"]) for a in MAPPING["allocations"]],
+                         [(26, 13), (27, 14), (28, 15), (29, 16), (30, 17), (31, 18), (32, 19), (33, 20),
+                          (36, 21), (37, 22), (34, 23), (35, 24), (38, 25), (39, 26), (40, 27), (41, 28)])
+        self.assertEqual(MAPPING["clearedInputCells"], [f"C{r}" for r in range(6, 13)])
         self.assertEqual(MAPPING["outputs"]["gdpChange"]["cell"], "G62")
         self.assertEqual(MAPPING["outputs"]["totalImpact"]["cell"], "C62")
         self.assertEqual((MAPPING["inputSheet"], MAPPING["outputSheet"], MAPPING["bahtPerMillion"]),
                          ("Input", "Output", 1_000_000))
 
-    def test_committed_coefficients_cover_every_mapped_sector(self):
+    def test_committed_coefficients_cover_every_allocated_sector(self):
         with open(build.DEFAULT_OUT, encoding="utf-8") as f:
             art = json.load(f)
-        self.assertEqual(set(art["sectors"]), {str(f["sector"]) for f in MAPPING["inputs"]})
+        self.assertEqual(set(art["sectors"]), {str(a["sector"]) for a in MAPPING["allocations"]})
         self.assertEqual(art["source"]["modelMappingSha256"], build.model_mapping_sha256(MAPPING))
 
 
@@ -82,10 +85,19 @@ class WithWorkbook(unittest.TestCase):
         if text:
             self.assertTrue(any(text in p for p in ctx.exception.problems), ctx.exception.problems[:5])
 
-    def test_real_workbook_passes_and_flags_the_sector_31_duplicate(self):
+    def test_real_workbook_places_each_sector_shock_once(self):
         st = audit(self.wb, MAPPING)
-        self.assertEqual(len(st.shock_cells), 43)
-        self.assertTrue(any("sector 31" in w for w in st.warnings))
+        self.assertEqual(sorted(k for _, k in st.shock_cells), list(range(1, 43)))
+        self.assertFalse(any("shock" in w for w in st.warnings), st.warnings)
+
+    def test_rejects_a_duplicated_sector_shock(self):
+        # The original workbook's AE79: sector 31 again, in column COM_D_SEC30 on row COM_D_SEC31.
+        self.assert_rejected(self.mutated("Exogenous demand shock vector", "AE79", formula="Input!J36"),
+                             text="sector 31's shock (Input!J36) is placed 2 times")
+
+    def test_rejects_a_missing_sector_shock(self):
+        self.assert_rejected(self.mutated("Exogenous demand shock vector", "AF79", formula=None, value=0.0),
+                             text="sector 31's shock (Input!J36) is placed 0 times")
 
     def test_rejects_changed_output_range(self):
         self.assert_rejected(self.mutated("Output", "C62", formula="SUM(C57:C60)"), text="Output!C62")
@@ -102,29 +114,32 @@ class WithWorkbook(unittest.TestCase):
                              text="unsupported formula")
 
     def test_rejects_extra_constant_input(self):
-        self.assert_rejected(self.mutated("Input", "C20", value=5.0), text="fixed term")
+        self.assert_rejected(self.mutated("Input", "C30", value=5.0), text="fixed term")
 
-    def test_rejects_sector_mismatch_with_mapping(self):
+    def test_rejects_a_filled_allocation_row(self):
+        self.assert_rejected(self.mutated("Input", "D13", value=26.0), text="Input!D13")
+
+    def test_rejects_allocation_row_outside_the_table(self):
         m = copy.deepcopy(MAPPING)
-        m["inputs"][3]["sector"] = 40
-        self.assert_rejected(self.wb, m, text="Input!D9")
+        m["allocations"][0]["row"] = 50
+        self.assert_rejected(self.wb, m, text="outside table InputImpact")
 
     def test_golden_cases_and_determinism(self):
         a1, _ = build.generate(WORKBOOK, MAPPING)
         a2, _ = build.generate(WORKBOOK, MAPPING)
         self.assertEqual(build.dumps(a1), build.dumps(a2))
 
-        def run(million):
-            t = g = 0.0
-            for f, v in zip(MAPPING["inputs"], million):
-                c = a1["sectors"][str(f["sector"])]
-                t += v * 1_000_000 * c["totalImpactPerBaht"]
-                g += v * 1_000_000 * c["gdpChangePerBaht"]
-            return t, g
-        # Golden A: dashboard base case, verified in Excel (README).
-        t, g = run([f["default"] for f in MAPPING["inputs"]])
-        self.assertLess(abs(t / 161424279558.78577 - 1), 1e-12)
-        self.assertLess(abs(g / 0.0038153380703427582 - 1), 1e-12)
+        # Golden A comes from the Excel run (model/validation/excel-comparison.json, "base case").
+        with open(os.path.join(MODEL, "validation", "excel-comparison.json"), encoding="utf-8") as f:
+            base = next(x for x in json.load(f)["scenarios"] if x["name"] == "base case")
+        t = g = 0.0
+        for a in MAPPING["allocations"]:
+            budget = base["inputsMillion"][a["hub"]]
+            c = a1["sectors"][str(a["sector"])]
+            t += budget * 1_000_000 * a["ratio"] * c["totalImpactPerBaht"]
+            g += budget * 1_000_000 * a["ratio"] * c["gdpChangePerBaht"]
+        self.assertLess(abs(t / base["excel"]["totalImpact"] - 1), 1e-12)
+        self.assertLess(abs(g / base["excel"]["gdpChange"] - 1), 1e-12)
 
     def test_check_mode_detects_a_stale_artifact(self):
         with tempfile.TemporaryDirectory() as d:

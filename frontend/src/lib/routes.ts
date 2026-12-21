@@ -1,12 +1,14 @@
-// The three pages, in navigation order. Hash routing (#/dashboard) needs no server
+// The four pages, in navigation order. Hash routing (#/dashboard) needs no server
 // configuration and keeps working when backend/server.py serves the built app.
 
-export type PageId = 'cover' | 'introduction' | 'dashboard';
+export type PageId = 'cover' | 'introduction' | 'dashboard' | 'yearly';
 
 export const PAGES: { id: PageId; label: string; hash: string }[] = [
   { id: 'cover', label: 'หน้าแรก', hash: '#/' },
   { id: 'introduction', label: 'ข้อมูลโครงการ', hash: '#/introduction' },
   { id: 'dashboard', label: 'วิเคราะห์ผลกระทบ', hash: '#/dashboard' },
+  // Stage 2 (2026-12-02): yearly split of the Stage-1 budgets; needs a current Stage-1 result.
+  { id: 'yearly', label: 'ผลกระทบรายปี', hash: '#/yearly' },
 ];
 
 // The former separate input and output pages now live on the dashboard, so old links still work.

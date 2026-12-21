@@ -2,23 +2,23 @@
   "checks": {
     "maxRelativeDifferenceVsExcel": {
       "Base-year VA (Output!K47)": 0.0,
-      "Coefficients vs Output!C62 (stored scenario)": 2.876226680540622e-16,
+      "Coefficients vs Output!C62 (stored scenario)": 3.192609912941529e-16,
       "Coefficients vs Output!G62 (stored scenario)": 0.0,
       "Input!J sector shocks": 0.0,
       "Matrix (I-A)": 0.0,
       "Matrix (I-A) inv (MINVERSE)": 1.2038256156416664e-15,
       "Matrix-A": 0.0,
-      "Output!C62 (stored scenario)": 0.0,
-      "Output!F5:F46 gross output impact by sector": 4.924912863661742e-16,
-      "Output!G62 (stored scenario)": 1.7359805131276272e-16,
-      "Output!N5:N46 VA impact by sector": 5.655870437855631e-16,
+      "Output!C62 (stored scenario)": 1.5963049564707642e-16,
+      "Output!F5:F46 gross output impact by sector": 5.655236606301187e-16,
+      "Output!G62 (stored scenario)": 0.0,
+      "Output!N5:N46 VA impact by sector": 5.936272676763554e-16,
       "SAM column totals (row 135)": 0.0,
       "VA ratios (SAM_Health row 146)": 0.0
     }
   },
   "generator": {
     "name": "model/generator",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "outputs": {
     "gdpChange": "Output!G62",
@@ -26,13 +26,37 @@
   },
   "schemaVersion": 1,
   "sectors": {
-    "25": {
-      "gdpChangePerBaht": 8.796831370903627e-14,
-      "totalImpactPerBaht": 3.237458701034635
-    },
     "26": {
       "gdpChangePerBaht": 7.197218494760937e-14,
       "totalImpactPerBaht": 2.9092928689641395
+    },
+    "27": {
+      "gdpChangePerBaht": 7.20175055878663e-14,
+      "totalImpactPerBaht": 2.9092637534337116
+    },
+    "28": {
+      "gdpChangePerBaht": 7.65504293382893e-14,
+      "totalImpactPerBaht": 2.9974450433190594
+    },
+    "29": {
+      "gdpChangePerBaht": 7.197218517744545e-14,
+      "totalImpactPerBaht": 2.9092864904289413
+    },
+    "30": {
+      "gdpChangePerBaht": 1.1194696489777014e-13,
+      "totalImpactPerBaht": 3.2250535588320077
+    },
+    "31": {
+      "gdpChangePerBaht": 1.1194696490496558e-13,
+      "totalImpactPerBaht": 3.2250535591311684
+    },
+    "32": {
+      "gdpChangePerBaht": 9.551652010854657e-14,
+      "totalImpactPerBaht": 3.178500075326622
+    },
+    "33": {
+      "gdpChangePerBaht": 9.166896486474236e-14,
+      "totalImpactPerBaht": 3.328989137052017
     },
     "34": {
       "gdpChangePerBaht": 6.628425891365171e-14,
@@ -42,26 +66,40 @@
       "gdpChangePerBaht": 4.9193803711962675e-14,
       "totalImpactPerBaht": 2.518260731162068
     },
+    "36": {
+      "gdpChangePerBaht": 7.88586221844792e-14,
+      "totalImpactPerBaht": 3.1794308249757237
+    },
+    "37": {
+      "gdpChangePerBaht": 8.356430103213654e-14,
+      "totalImpactPerBaht": 2.742925182383894
+    },
     "38": {
       "gdpChangePerBaht": 5.956270168114093e-14,
       "totalImpactPerBaht": 2.905435757101972
     },
+    "39": {
+      "gdpChangePerBaht": 9.456532589649104e-14,
+      "totalImpactPerBaht": 3.182161111699827
+    },
     "40": {
       "gdpChangePerBaht": 8.774244638500109e-14,
       "totalImpactPerBaht": 3.3539713404125218
+    },
+    "41": {
+      "gdpChangePerBaht": 9.461364045725932e-14,
+      "totalImpactPerBaht": 3.2968644213044116
     }
   },
   "source": {
-    "modelMappingSha256": "466513304e517d92e224e4f25cb2e6de0336cb1e09246afd2ee34cdb82e830ad",
+    "modelMappingSha256": "4a3fa5e1c364768059c9395ddeb1d5b1a41e0e49064ceefa3c0b5ce4b42f6ab5",
     "workbookFile": "SAM ใหม่ใกล้ฉัน.xlsx",
-    "workbookSha256": "83a3a19ff0fa02ea611eb6ed7187e0c708b100a9da1efbcf487f68c6fa2196bf"
+    "workbookSha256": "eb3c7bacfe626ac8419fb4cb537b175843a7b36e2bd67dc036a3b8bab88ad681"
   },
   "units": {
     "gdpChange": "fraction",
     "input": "baht",
     "totalImpact": "baht"
   },
-  "warnings": [
-    "Exogenous demand shock vector!AE79 = Input!J36: sector 31's shock is also placed in column COM_D_SEC30 on row COM_D_SEC31; Excel counts it there too"
-  ]
+  "warnings": []
 }

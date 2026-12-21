@@ -94,7 +94,7 @@ export function IntroductionPage({ onNavigate }: { onNavigate: (id: PageId) => v
             );
           })}
         </div>
-        <Sources items={[SOURCES.deck]} />
+        <Sources items={[SOURCES.deck, `งบประมาณการลงทุน: ${SOURCES.rndLed}`]} />
       </Section>
 
       <Section num={4} title="วิธีการวิเคราะห์ด้วยแบบจำลอง SAM">
@@ -104,9 +104,9 @@ export function IntroductionPage({ onNavigate }: { onNavigate: (id: PageId) => v
           ส่งผลต่อเนื่องไปทั่วทั้งระบบเศรษฐกิจอย่างไร
         </p>
         <div className="flow" aria-label="ขั้นตอนการคำนวณ">
-          <div className="flow__node"><b>งบประมาณ 7 รายการ</b>ล้านบาท จำแนกตามศูนย์กลาง</div>
+          <div className="flow__node"><b>งบลงทุน 3 ศูนย์กลาง</b>ล้านบาท</div>
           <div className="flow__arrow" aria-hidden="true">→</div>
-          <div className="flow__node"><b>จัดเข้าสาขาการผลิต</b>แยกเป็นแรงกระตุ้นรายสาขา</div>
+          <div className="flow__node"><b>จัดสรรเข้าสาขาการผลิต</b>ตามสัดส่วนคงที่ เป็นแรงกระตุ้นรายสาขา</div>
           <div className="flow__arrow" aria-hidden="true">→</div>
           <div className="flow__node"><b>คำนวณผลตัวทวีคูณ</b>(I − A)⁻¹ × แรงกระตุ้น</div>
           <div className="flow__arrow" aria-hidden="true">→</div>

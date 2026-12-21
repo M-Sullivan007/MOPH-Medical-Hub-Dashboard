@@ -42,7 +42,8 @@ def run(values):
     copy = os.path.join(WORKDIR, name)
     shutil.copy2(WORKBOOK, copy)
     try:
-        p = subprocess.run(["osascript", SCRIPT, copy, name] + [repr(float(v)) for v in values],
+        pairs = [x for cell, v in zip(["C6", "C7", "C8", "C9", "C10", "C11", "C12"], values) for x in (cell, repr(float(v)))]
+        p = subprocess.run(["osascript", SCRIPT, copy, name] + pairs,
                            capture_output=True, text=True, timeout=120)
         if p.returncode != 0:
             raise RuntimeError(p.stderr.strip())

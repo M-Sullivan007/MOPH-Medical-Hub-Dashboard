@@ -29,7 +29,7 @@ from audit import AuditError, audit  # noqa: E402
 from transform import CheckError, transform  # noqa: E402
 from workbook import WorkbookError, read_workbook  # noqa: E402
 
-GENERATOR_VERSION = "1.0.0"
+GENERATOR_VERSION = "1.1.0"
 SCHEMA_VERSION = 1
 MODEL_DIR = os.path.dirname(HERE)
 REPO = os.path.dirname(MODEL_DIR)
@@ -42,8 +42,10 @@ def default_workbook() -> str:
 
 
 def model_mapping_sha256(mapping: dict) -> str:
-    """Hash of the mapping parts that affect the numbers (cells, sectors, output cells), not labels."""
-    core = {"inputs": [[f["id"], f["cell"], f["sector"]] for f in mapping["inputs"]],
+    """Hash of the mapping parts that affect the numbers (hubs, ratios, sectors, rows, cells), not labels."""
+    core = {"inputs": [f["id"] for f in mapping["inputs"]],
+            "allocations": [[a["hub"], a["sector"], a["ratio"], a["row"]] for a in mapping["allocations"]],
+            "clearedInputCells": mapping["clearedInputCells"],
             "outputs": {k: v["cell"] for k, v in mapping["outputs"].items()},
             "sheets": [mapping["inputSheet"], mapping["outputSheet"]]}
     return hashlib.sha256(json.dumps(core, sort_keys=True).encode()).hexdigest()

@@ -5,7 +5,7 @@ Excel stays the source of truth: the generator verifies the workbook's formulas 
 validation suite proves the result against real Excel.
 
 ```
-mapping.json          hand-edited: 7 inputs (cell, sector, default, Thai labels), hubs, outputs, units, max
+mapping.json          hand-edited: 3 hub inputs, fixed allocation ratios (hub, sector, ratio, Input row), cleared cells, outputs
 generator/
   workbook.py         read .xlsx cached values + formulas (shared formulas expanded); stdlib only
   audit.py            verify every cell of the C62/G62 chain against exact templates; anything else = error
@@ -41,8 +41,8 @@ After any of these, regenerate and run `compare_excel.py`.
 - the SAM_Health rows 135/138/139/146.
 
 It also refuses:
-- a mapped sector in `Input!D6:D12` that differs from `mapping.json`;
-- any amount in `Input!C13:C45` (it would add a fixed term);
+- an allocation row (`Input!C/D` rows 13–28) that is not empty (the dashboard writes the amount and sector code there);
+- any amount in `Input!C29:C45` (it would add a fixed term);
 - external links or defined names used by formulas;
 - macros;
 - any cross-check above tolerance: 1e-9 for the matrices, 1e-12 for per-sector impacts and outputs.
@@ -53,7 +53,7 @@ A structural model change therefore needs a developer to review it and extend `a
 The JSON records:
 - the schema and generator versions;
 - the workbook file name and sha256;
-- a hash of the model-relevant mapping (cells, sectors, output cells; not the labels);
+- a hash of the model-relevant mapping (hubs, ratios, sectors, rows, cleared and output cells; not the labels);
 - the maximum relative difference of each cross-check;
 - any warnings.
 
@@ -64,4 +64,8 @@ does **not** require regeneration.
 - About 53,000 formula cells verified.
 - Cross-checks vs Excel's cached values: max 1.2e-15 (the inverse); everything else ≤ 6e-16.
 - Excel comparison: 26/26 scenarios within 1e-12; the largest difference was 7.5e-16.
-- **Warning:** `Exogenous demand shock vector!AE79` duplicates sector 31's shock (see the main README, Limitations).
+
+## Results (2026-10-29, workbook sha256 `42bcb323…`, 3 hub inputs / 16 sectors)
+- Coefficients for 16 sectors (26–41). The 5 sectors shared with the old design are bit-identical to the 2026-10-22 build.
+- Excel comparison: 19/19 hub-level scenarios within 1e-12; the largest difference was 5.3e-16.
+- **Rejected:** a shock cell outside its own COM_D row/column, or a sector placed other than once. The original workbook's `AE79 = Input!J36` (sector 31 twice) was corrected to 0 on 2026-10-29 (see the main README, Limitations).

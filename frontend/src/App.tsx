@@ -4,10 +4,12 @@ import { SiteFooter } from './components/layout/PageParts';
 import { TopBar } from './components/layout/TopBar';
 import { useHashRoute } from './hooks/useHashRoute';
 import { useScenario } from './hooks/useScenario';
+import { useYearly } from './hooks/useYearly';
 import type { PageId } from './lib/routes';
 import { CoverPage } from './pages/CoverPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { IntroductionPage } from './pages/IntroductionPage';
+import { YearlyPage } from './pages/YearlyPage';
 import type { DashboardConfig } from './types';
 
 export default function App() {
@@ -60,16 +62,28 @@ interface DashboardProps {
   shell: (body: JSX.Element, outdated?: boolean) => JSX.Element;
 }
 
-/** Holds the one scenario state shared by every page, so navigation never resets it. */
+/** Holds the scenario and yearly states shared by every page, so navigation never resets them. */
 function Dashboard({ config, page, navigate, shell }: DashboardProps) {
   const s = useScenario(config);
+  const y = useYearly(s);
+  const yearlyBusy = y.status === 'loading' || y.reference.status === 'loading';
 
   // The cover is rendered here too (not above), so visiting it keeps this state alive.
   if (page === 'cover') return <CoverPage onNavigate={navigate} />;
 
   const body = page === 'introduction'
     ? <IntroductionPage onNavigate={navigate} />
-    : <DashboardPage config={config} s={s} onCalculate={() => void s.run()} onNavigate={navigate} />;
+    : page === 'yearly'
+      ? <YearlyPage config={config} s={s} y={y} onNavigate={navigate} />
+      : (
+        <DashboardPage
+          config={config}
+          s={s}
+          yearlyBusy={yearlyBusy}
+          onCalculate={() => { if (!yearlyBusy) void s.run(); }}
+          onNavigate={navigate}
+        />
+      );
 
   return shell(body, s.outdated);
 }

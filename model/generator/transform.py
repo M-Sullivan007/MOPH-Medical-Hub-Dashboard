@@ -2,7 +2,7 @@
 the values Excel cached in the workbook, and derive per-sector coefficients.
 
 Both dashboard outputs are linear in the inputs (the audit proves the chain), so
-for a mapped sector s and an amount x (baht) placed on it:
+for an allocated sector s and an amount x (baht) placed on it:
   Output!C62 += x * total_per_baht[s]
   Output!G62 += x * gdp_per_baht[s]
 """
@@ -116,17 +116,18 @@ def transform(wb: Workbook, st: Structure, mapping: dict) -> dict:
     compare("Output!C62 (stored scenario)", [(c62, out.number(62, 3), "C62")], RESULT_RTOL)
     compare("Output!G62 (stored scenario)", [(g62, out.number(62, 7), "G62")], RESULT_RTOL)
 
-    sectors = {}
-    for s in sorted({int(f["sector"]) for f in mapping["inputs"]}):
-        _, total, gdp = impacts({s: 1.0})
-        sectors[str(s)] = {"totalImpactPerBaht": total, "gdpChangePerBaht": gdp}
+    def coefficients(k):
+        _, total, gdp = impacts({k: 1.0})
+        return {"totalImpactPerBaht": total, "gdpChangePerBaht": gdp}
 
-    # Same stored scenario through the coefficients alone (what the dashboard will compute).
+    sectors = {str(k): coefficients(k) for k in sorted({int(a["sector"]) for a in mapping["allocations"]})}
+
+    # Same stored scenario through per-sector coefficients alone (what the dashboard computes).
     via = [0.0, 0.0]
-    for fdef in mapping["inputs"]:
-        x = inp.number(st.input_rows[fdef["id"]], 3)
-        via[0] += x * sectors[str(fdef["sector"])]["totalImpactPerBaht"]
-        via[1] += x * sectors[str(fdef["sector"])]["gdpChangePerBaht"]
+    for k, x in stored.items():
+        c = sectors.get(str(k)) or coefficients(k)
+        via[0] += x * c["totalImpactPerBaht"]
+        via[1] += x * c["gdpChangePerBaht"]
     compare("Coefficients vs Output!C62 (stored scenario)", [(via[0], out.number(62, 3), "C62")], RESULT_RTOL)
     compare("Coefficients vs Output!G62 (stored scenario)", [(via[1], out.number(62, 7), "G62")], RESULT_RTOL)
 

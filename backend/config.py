@@ -1,12 +1,14 @@
 """Workbook location, Excel settings and the dashboard mappings.
 
-The 7 inputs, 3 hubs and 2 outputs (labels, cells, sectors, defaults) live in
-model/mapping.json, the single source shared with the frontend and the model
-generator. They are loaded here under the same names the server always used.
+The 3 hub inputs, the fixed sector allocation ratios (and the Input rows they are
+written to), and the 2 outputs live in model/mapping.json, the single source shared
+with the frontend and the model generator. The ratios are checked on import.
 """
 
 import json
 import os
+
+from allocation import check_allocations
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -31,13 +33,18 @@ with open(os.path.join(REPO, "model", "mapping.json"), encoding="utf-8") as _f:
 
 # The dashboard works in million THB; the workbook's Input!C column is in baht.
 BAHT_PER_MILLION = _MAPPING["bahtPerMillion"]
-MAX_INPUT_MILLION = _MAPPING["maxInputMillion"]  # per field: generous sanity cap
+MAX_INPUT_MILLION = _MAPPING["maxInputMillion"]  # per hub: generous sanity cap
 
 INPUT_SHEET = _MAPPING["inputSheet"]
 OUTPUT_SHEET = _MAPPING["outputSheet"]
 GROUPS = _MAPPING["groups"]
-# Order matters: it is the order of Input!C6:C12 and of the AppleScript arguments.
+# The 3 hub budgets (id = hub id).
 INPUTS = _MAPPING["inputs"]
+# 16 fixed {hub, sector, ratio, row}: written as Input!C{row} (baht) and Input!D{row} (sector).
+ALLOCATIONS = _MAPPING["allocations"]
+# The old 7 input cells (Input!C6:C12): written as 0 on every run so nothing is counted twice.
+CLEARED_INPUT_CELLS = _MAPPING["clearedInputCells"]
+check_allocations(_MAPPING)  # raises AllocationError: the server refuses to start
 # gdpChange = Output!G62 = O47 = N47/K47 (VA impact / SAM base-year VA).
 # totalImpact = Output!C62 = SUM(C57:C61), gross output impact of sectors 1-42.
 OUTPUTS = _MAPPING["outputs"]

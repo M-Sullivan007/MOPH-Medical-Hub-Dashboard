@@ -25,27 +25,16 @@ export function NumberField({ field, text, parsed, serverError, disabled, onChan
     }
   }
 
-  // Budgets are checked per hub (on the impact page), not per field, so a changed
-  // field only shows its default for reference: no excess amount, no warning colour.
-  let hint: string;
-  let hintClass = 'field__hint';
-  if (error) {
-    hint = error;
-    hintClass = 'field__error';
-  } else if (modified) {
-    hint = `ค่าเริ่มต้น (กรณีฐาน) ${formatAmount(field.default)}`;
-  } else {
-    hint = 'ค่าเริ่มต้น (กรณีฐาน)';
-  }
+  // Budgets are checked per hub (on the impact page), not per field, so the hint
+  // line only shows parse errors. It stays empty otherwise (it keeps its height).
+  const hint = error ?? '';
+  const hintClass = error ? 'field__error' : 'field__hint';
 
   return (
     <div className={`field${modified && !error ? ' field--modified' : ''}${error ? ' field--error' : ''}`}>
       <div className="field__head">
         <label htmlFor={inputId} className="field__label">{field.label}</label>
         {modified && !error && <span className="tag tag--plain">ปรับแล้ว</span>}
-      </div>
-      <div className="field__meta">
-        สาขาการผลิตที่ {field.sector} · {field.sectorName}
       </div>
       <div className="field__control">
         <input

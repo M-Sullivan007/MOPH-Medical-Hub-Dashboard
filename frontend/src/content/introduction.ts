@@ -9,8 +9,9 @@ export interface Hub {
   name: string;
   nameEn: string;
   role: string;
-  /** Hub investment budget, million THB. The MOPH deck states these as "> X"; by user decision
-   *  (2026-10-22) they are the hub budgets used for the over-budget check on the impact page. */
+  /** Hub investment budget (warning-only ceiling), million THB. Since 2026-12-02 (user decision, to be
+   *  confirmed by the project lead) these are the R&D-led reference budgets (REFERENCE_CASE); before
+   *  that they were the MOPH deck's 25,000 / 5,000 / 37,000. Used for the over-budget check. */
   budget: number;
   gdpTarget: string;
   initiatives: string[];
@@ -22,6 +23,17 @@ export const SOURCES = {
   tor: 'ขอบเขตของงาน (TOR) ข้อ 2 และข้อ 4',
   proposal: 'ข้อเสนอทางเทคนิค',
   workbook: 'แบบจำลอง SAM ของโครงการ',
+  rndLed: 'ฉากทัศน์อ้างอิง R&D-led ตามความเห็นของผู้ว่าจ้าง (ธ.ค. 2569)',
+} as const;
+
+/**
+ * The fixed R&D-led reference case (million THB), supplied by the client on 2026-12-02.
+ * Used for comparison only: never written into the user's inputs and not editable on screen.
+ * The economic results of this case are always calculated by the SAM engine, never stored here.
+ */
+export const REFERENCE_CASE = {
+  label: 'กรณีอ้างอิง R&D-led',
+  budgets: Object.freeze({ service: 20_615.93, rnd: 21_880.33, product: 20_933.07 }) as Readonly<Record<Hub['id'], number>>,
 } as const;
 
 export const COVER_INTRO =
@@ -57,7 +69,7 @@ export const POLICY_GOALS: { value: string; label: string; note: string }[] = [
 ];
 
 export const DASHBOARD_OBJECTIVE =
-  'ระบบนี้เป็นต้นแบบสำหรับทดลองว่า การจัดสรรงบประมาณการลงทุนให้แก่ 7 รายการภายใต้ Medical Investment Hub ' +
+  'ระบบนี้เป็นต้นแบบสำหรับทดลองว่า การจัดสรรงบประมาณการลงทุนให้แก่ 3 ศูนย์กลางภายใต้ Medical Investment Hub ' +
   'จะเปลี่ยนแปลงผลลัพธ์ของแบบจำลอง SAM อย่างไร ทั้งนี้ ความเชื่อมโยงกับเครื่องมือคำนวณที่ปรับแก้ได้ตามสัญญาจ้าง' +
   'ยังอยู่ระหว่างการยืนยัน';
 
@@ -69,7 +81,7 @@ export const HUBS: Hub[] = [
     nameEn: 'Service Hub',
     role: 'เชื่อมโยงผู้ป่วยต่างชาติ บริษัทประกัน และหน่วยงานภาครัฐของต่างประเทศ เข้าสู่บริการสุขภาพของไทย ' +
       'และยกระดับโรงพยาบาลรัฐสู่บริการพรีเมียมมาตรฐานสากล',
-    budget: 25_000,
+    budget: 20_615.93,
     gdpTarget: '+0.20%',
     initiatives: ['International Health Agency', 'Public Premium Flagship Hospital', 'Health Marketplace', 'Data & Access'],
   },
@@ -80,7 +92,7 @@ export const HUBS: Hub[] = [
     nameEn: 'R&D Hub',
     role: 'ลดขั้นตอนการอนุมัติ ปลดล็อกข้อจำกัดด้านกฎระเบียบ เชื่อมโยงข้อมูลสุขภาพและงานวิจัย ' +
       'และยกระดับไทยเป็นฐานวิจัยทางคลินิกที่ดึงดูดการลงทุน R&D จากบริษัทระดับโลก',
-    budget: 5_000,
+    budget: 21_880.33,
     gdpTarget: '+0.05%',
     initiatives: ['One-Stop Approval', 'Fast Track & Regulatory Sandbox', 'Data & Research Platform', 'Clinical Trials & Global R&D Partnership'],
   },
@@ -91,7 +103,7 @@ export const HUBS: Hub[] = [
     nameEn: 'Product & Health Manufacturing Hub',
     role: 'กำหนดทิศทางลดการพึ่งพาการนำเข้ายา ถ่ายทอดเทคโนโลยี และพัฒนาการผลิตในประเทศจากการผสมและบรรจุ ' +
       'ไปสู่วัตถุดิบทางยา (API) ชีววัตถุ และผลิตภัณฑ์สุขภาพมูลค่าสูง',
-    budget: 37_000,
+    budget: 20_933.07,
     gdpTarget: '+0.25%',
     initiatives: ['Investment & Manufacturing MOU', 'Pharmaceutical Supply Chain Roadmap', 'Technology Transfer', 'Local Manufacturing & API'],
   },
@@ -106,7 +118,7 @@ export const METHOD_STEPS: { title: string; body: string }[] = [
   },
   {
     title: 'งบประมาณการลงทุนเข้าสู่แบบจำลองในรูปอุปสงค์ขั้นสุดท้ายที่เพิ่มขึ้น',
-    body: 'งบประมาณทั้ง 7 รายการจะถูกจัดเข้าสาขาการผลิตของตน ' +
+    body: 'งบลงทุนของแต่ละศูนย์กลางจะถูกจัดสรรเข้าสาขาการผลิตของศูนย์กลางนั้นตามสัดส่วนคงที่ (รวม 16 สาขา) ' +
       'และนำไปเป็นแรงกระตุ้นด้านอุปสงค์ต่อสินค้าที่ผลิตในประเทศของสาขานั้น',
   },
   {
